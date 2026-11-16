@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/fungsi.php";
+require_once __DIR__ . "/koneksi.php";
 
 if (session_status() === PHP_SESSION_NONE) {
 	session_start();
@@ -82,18 +83,68 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	$minat = array_values(array_filter($minat, static function ($item): bool {
 		return is_string($item) && in_array($item, ["HTML", "CSS"], true);
 	}));
+	$tanggalValid = DateTime::createFromFormat("!Y-m-d", $tanggal);
+	$semesterValid = filter_var($semesterForm, FILTER_VALIDATE_INT, [
+		"options" => ["min_range" => 1, "max_range" => 14],
+	]);
+	$minatTersimpan = implode(", ", $minat);
 
-	// Menyimpan semua nilai formulir kontak dalam satu array session.
-	$_SESSION["data_kontak"] = [
-		"nama" => $nama,
-		"email" => $email,
-		"semester" => $semesterForm,
-		"tanggal" => $tanggal,
-		"jenis_pesan" => $jenisPesan,
-		"minat" => $minat,
-		"prodi" => $prodi,
-		"pesan" => $pesan,
-	];
+	$kontakValid =
+		$nama !== "" &&
+		mb_strlen($nama, "UTF-8") >= 3 &&
+		mb_strlen($nama, "UTF-8") <= 50 &&
+		filter_var($email, FILTER_VALIDATE_EMAIL) !== false &&
+		strlen($email) <= 255 &&
+		$semesterValid !== false &&
+		$tanggalValid !== false &&
+		$tanggalValid->format("Y-m-d") === $tanggal &&
+		in_array($jenisPesan, ["pertanyaan", "saran"], true) &&
+		mb_strlen($minatTersimpan, "UTF-8") <= 50 &&
+		in_array($prodi, ["SI", "TI"], true) &&
+		$pesan !== "" &&
+		mb_strlen($pesan, "UTF-8") <= 300;
+
+	if (!$kontakValid) {
+		$_SESSION["error_kontak"] = "Data formulir tidak valid. Periksa kembali semua isian.";
+		unset($_SESSION["sukses_kontak"], $_SESSION["data_kontak"]);
+	} else {
+		try {
+			$koneksi = koneksiDatabase();
+			$stmt = $koneksi->prepare(
+				"INSERT INTO tbl_db_2611500013
+					(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+				VALUES
+					(:nama, :email, :semester, :tanggal, :jenis_pesan, :minat, :prodi, :pesan)"
+			);
+			$stmt->execute([
+				"nama" => $nama,
+				"email" => $email,
+				"semester" => $semesterValid,
+				"tanggal" => $tanggal,
+				"jenis_pesan" => $jenisPesan,
+				"minat" => $minatTersimpan,
+				"prodi" => $prodi,
+				"pesan" => $pesan,
+			]);
+
+			$_SESSION["data_kontak"] = [
+				"nama" => $nama,
+				"email" => $email,
+				"semester" => (string) $semesterValid,
+				"tanggal" => $tanggal,
+				"jenis_pesan" => $jenisPesan,
+				"minat" => $minat,
+				"prodi" => $prodi,
+				"pesan" => $pesan,
+			];
+			$_SESSION["sukses_kontak"] = true;
+			unset($_SESSION["error_kontak"]);
+		} catch (PDOException $exception) {
+			error_log("Gagal menyimpan formulir kontak: " . $exception->getMessage());
+			$_SESSION["error_kontak"] = "Data gagal disimpan. Pastikan MySQL aktif dan database sudah diimpor.";
+			unset($_SESSION["sukses_kontak"], $_SESSION["data_kontak"]);
+		}
+	}
 
 	// PRG: mencegah pengiriman POST berulang ketika halaman dimuat ulang.
 	header("Location: index.php#contact");
@@ -375,6 +426,18 @@ switch ($programStudi) {
 			</p>
 
 			<form id="contactForm" class="js-contact-form" data-validation="contact" action="index.php" method="post" novalidate>
+				<?php if (isset($_SESSION["error_kontak"])): ?>
+					<p class="form-feedback form-feedback-error" role="alert">
+						<?= bersihkan($_SESSION["error_kontak"]) ?>
+					</p>
+					<?php unset($_SESSION["error_kontak"]); ?>
+				<?php elseif (isset($_SESSION["sukses_kontak"])): ?>
+					<p class="form-feedback form-feedback-success" role="status">
+						Data berhasil disimpan ke database.
+					</p>
+					<?php unset($_SESSION["sukses_kontak"]); ?>
+				<?php endif; ?>
+
 				<div class="form-group">
 					<label for="nama">Nama Lengkap</label><br />
 

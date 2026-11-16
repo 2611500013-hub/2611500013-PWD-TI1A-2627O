@@ -8,7 +8,9 @@ baseline materi Pertemuan 10. Artefak tersebut dipertahankan, dan file
 
 - Menyalin artefak Pertemuan 09 sebagai baseline Pertemuan 10.
 - Menambahkan dump database `tbl_db_2611500013.sql`.
-- Memperbarui dokumentasi file, database, dan cara menjalankan proyek.
+- Menghubungkan formulir Kontak ke MySQL menggunakan `koneksi.php` dan
+  prepared statement.
+- Memperbarui dokumentasi database dan cara menjalankan proyek.
 
 ## Artefak dari Pertemuan 09
 
@@ -23,10 +25,11 @@ baseline materi Pertemuan 10. Artefak tersebut dipertahankan, dan file
 
 ## File utama
 
-- `index.php` — halaman profil dan formulir; memuat `fungsi.php` dan memanggil
-  `bersihkan()` saat menampilkan nilai. Data formulir kontak disimpan bersama
-  dalam array `$_SESSION["data_kontak"]`.
+- `index.php` — halaman profil dan formulir; memvalidasi serta menyimpan formulir
+  kontak ke database, lalu menyimpan data terakhir di session untuk ditampilkan.
+  Nilai yang ditampilkan diproses dengan `bersihkan()`.
 - `fungsi.php` — definisi fungsi `bersihkan()`.
+- `koneksi.php` — koneksi PDO ke database MySQL.
 - `indexGet.php` — halaman latihan formulir dengan metode GET.
 - `script.js` — navigasi responsif dan validasi formulir sisi klien.
 - `style.css` — gaya dan tata letak halaman.
@@ -36,8 +39,15 @@ baseline materi Pertemuan 10. Artefak tersebut dipertahankan, dan file
 
 ## Database
 
-Import `tbl_db_2611500013.sql` ke MySQL untuk membuat tabel dan memuat data
-contoh.
+Pastikan database `db_pwd_2611500013` sudah dibuat, lalu import
+`tbl_db_2611500013.sql` ke dalamnya untuk membuat tabel dan memuat data contoh.
+Secara default koneksi memakai host `127.0.0.1`, pengguna `root`, dan kata sandi
+kosong (konfigurasi Laragon lokal). Nilai tersebut dapat diubah lewat variabel
+lingkungan `DB_HOST`, `DB_NAME`, `DB_USER`, dan `DB_PASSWORD`.
+
+Formulir Kontak memvalidasi data di sisi server lalu menyimpannya ke tabel
+`tbl_db_2611500013`. Pengiriman yang gagal menampilkan pesan dan mencatat detail
+teknis ke log PHP.
 
 ## Cara kerja `bersihkan()`
 
