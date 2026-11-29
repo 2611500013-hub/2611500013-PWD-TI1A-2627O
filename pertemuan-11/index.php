@@ -2,9 +2,21 @@
 require_once __DIR__ . "/fungsi.php";
 require_once __DIR__ . "/koneksi.php";
 
-if (session_status() === PHP_SESSION_NONE) {
-	session_start();
+$sql = "SELECT * FROM tbl_db_2611500013";
+$hasil = mysqli_query($koneksi, $sql);
+if (!$hasil) {
+	die("Gagal mengambil data kontak: " . mysqli_error($koneksi));
 }
+
+$dataKontak = [];
+while ($baris = mysqli_fetch_assoc($hasil)) {
+	$dataKontak[] = $baris;
+}
+mysqli_free_result($hasil);
+
+// if (session_status() === PHP_SESSION_NONE) {
+// 	session_start();
+// }
 
 // P7: Memproses data formulir dan menyimpannya ke dalam session.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -108,24 +120,34 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		$_SESSION["error_kontak"] = "Data formulir tidak valid. Periksa kembali semua isian.";
 		unset($_SESSION["sukses_kontak"], $_SESSION["data_kontak"]);
 	} else {
+		$stmt = false;
 		try {
-			$koneksi = koneksiDatabase();
-			$stmt = $koneksi->prepare(
+			$stmt = mysqli_prepare(
+				$koneksi,
 				"INSERT INTO tbl_db_2611500013
 					(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
 				VALUES
-					(:nama, :email, :semester, :tanggal, :jenis_pesan, :minat, :prodi, :pesan)"
+					(?, ?, ?, ?, ?, ?, ?, ?)"
 			);
-			$stmt->execute([
-				"nama" => $nama,
-				"email" => $email,
-				"semester" => $semesterValid,
-				"tanggal" => $tanggal,
-				"jenis_pesan" => $jenisPesan,
-				"minat" => $minatTersimpan,
-				"prodi" => $prodi,
-				"pesan" => $pesan,
-			]);
+			if ($stmt === false) {
+				throw new RuntimeException("Gagal menyiapkan query: " . mysqli_error($koneksi));
+			}
+
+			$parameterTerikat = mysqli_stmt_bind_param(
+				$stmt,
+				"ssisssss",
+				$nama,
+				$email,
+				$semesterValid,
+				$tanggal,
+				$jenisPesan,
+				$minatTersimpan,
+				$prodi,
+				$pesan
+			);
+			if (!$parameterTerikat || !mysqli_stmt_execute($stmt)) {
+				throw new RuntimeException("Gagal menjalankan query: " . mysqli_stmt_error($stmt));
+			}
 
 			$_SESSION["data_kontak"] = [
 				"nama" => $nama,
@@ -139,10 +161,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 			];
 			$_SESSION["sukses_kontak"] = true;
 			unset($_SESSION["error_kontak"]);
-		} catch (PDOException $exception) {
+		} catch (RuntimeException $exception) {
 			error_log("Gagal menyimpan formulir kontak: " . $exception->getMessage());
 			$_SESSION["error_kontak"] = "Data gagal disimpan. Pastikan MySQL aktif dan database sudah diimpor.";
 			unset($_SESSION["sukses_kontak"], $_SESSION["data_kontak"]);
+		} finally {
+			if ($stmt instanceof mysqli_stmt) {
+				mysqli_stmt_close($stmt);
+			}
 		}
 	}
 

@@ -1,20 +1,19 @@
-# Pertemuan 10 — Baseline dari Pertemuan 09
+# Pertemuan 11 — Baseline dari Pertemuan 10
 
-Folder ini dibuat dengan menyalin seluruh artefak dari `pertemuan-09` sebagai
-baseline materi Pertemuan 10. Artefak tersebut dipertahankan, dan file
-`tbl_db_2611500013.sql` ditambahkan untuk skema serta data contoh database.
+Folder ini dibuat dengan menyalin seluruh artefak dari `pertemuan-10` sebagai
+baseline materi Pertemuan 11. Artefak database dipertahankan dan halaman utama
+dilengkapi dengan koneksi serta operasi baca data menggunakan mysqli.
 
 ## Pembaruan
 
-- Menyalin artefak Pertemuan 09 sebagai baseline Pertemuan 10.
-- Menambahkan dump database `tbl_db_2611500013.sql`.
-- Menghubungkan formulir Kontak ke MySQL menggunakan `koneksi.php` dan
-  prepared statement.
-- Memperbarui dokumentasi database dan cara menjalankan proyek.
+- Menyalin artefak Pertemuan 10 sebagai baseline Pertemuan 11.
+- Menghubungkan halaman utama ke database menggunakan mysqli.
+- Mengambil seluruh data dari `tbl_db_2611500013` ke larik `$dataKontak`.
+- Menonaktifkan `session_start()` untuk latihan ini.
 
-## Artefak dari Pertemuan 09
+## Artefak dari Pertemuan 10
 
-- Semua file dan aset dari `pertemuan-09` disalin ke folder `pertemuan-10`.
+- Semua file dan aset dari `pertemuan-10` disalin ke folder `pertemuan-11`.
 - Fungsi `bersihkan()` dipisahkan ke `fungsi.php`, agar fungsi dapat dirawat
   terpisah dari kode halaman.
 - `index.php` memuat definisi fungsi melalui
@@ -25,11 +24,11 @@ baseline materi Pertemuan 10. Artefak tersebut dipertahankan, dan file
 
 ## File utama
 
-- `index.php` — halaman profil dan formulir; memvalidasi serta menyimpan formulir
-  kontak ke database, lalu menyimpan data terakhir di session untuk ditampilkan.
-  Nilai yang ditampilkan diproses dengan `bersihkan()`.
+- `index.php` — halaman profil dan formulir; membaca data kontak dari database,
+  serta memvalidasi dan menyimpan kiriman formulir. Pemanggilan `session_start()`
+  dinonaktifkan untuk latihan ini.
 - `fungsi.php` — definisi fungsi `bersihkan()`.
-- `koneksi.php` — koneksi PDO ke database MySQL.
+- `koneksi.php` — konfigurasi dan koneksi mysqli ke database MySQL.
 - `indexGet.php` — halaman latihan formulir dengan metode GET.
 - `script.js` — navigasi responsif dan validasi formulir sisi klien.
 - `style.css` — gaya dan tata letak halaman.
@@ -51,12 +50,14 @@ Untuk menjalankan di Laragon:
 3. Pilih tab **Import**, pilih `tbl_db_2611500013.sql`, lalu klik **Import/Go**.
    Database `db_pwd_2611500013` akan muncul di daftar database.
 4. Buka situs di
-   `http://localhost/PWD/2627O/TI1A/2611500013-PWD-TI1A-2627O/pertemuan-10/`.
+   `http://localhost/PWD/2627O/TI1A/2611500013-PWD-TI1A-2627O/pertemuan-11/`.
 
-Secara default koneksi memakai host `127.0.0.1`, pengguna `root`, dan kata sandi
-kosong (konfigurasi Laragon lokal). Pastikan ekstensi PDO MySQL aktif di PHP.
-Nilai koneksi dapat diubah lewat variabel lingkungan `DB_HOST`, `DB_NAME`,
-`DB_USER`, dan `DB_PASSWORD`.
+Konfigurasi di `koneksi.php` memakai host `127.0.0.1`, pengguna `root`, kata
+sandi kosong, dan database `db_pwd_2611500013` (pengaturan Laragon lokal).
+Sesuaikan nilai `$host`, `$user`, `$password`, dan `$database` jika konfigurasi
+MySQL Anda berbeda. Pastikan ekstensi mysqli aktif di PHP. Laporan galat mysqli
+otomatis dinonaktifkan; jika koneksi gagal, aplikasi menampilkan pesan melalui
+`die()`.
 
 Formulir Kontak memvalidasi data di sisi server lalu menyimpannya ke tabel
 `tbl_db_2611500013`. Pengiriman yang gagal menampilkan pesan dan mencatat detail
