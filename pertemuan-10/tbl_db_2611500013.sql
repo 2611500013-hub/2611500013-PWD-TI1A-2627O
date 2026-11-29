@@ -21,6 +21,11 @@ SET time_zone = "+00:00";
 -- Database: `db_pwd_2611500013`
 --
 
+CREATE DATABASE IF NOT EXISTS `db_pwd_2611500013`
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE `db_pwd_2611500013`;
+
 -- --------------------------------------------------------
 
 --
@@ -37,7 +42,7 @@ CREATE TABLE `tbl_db_2611500013` (
   `minat` varchar(50) NOT NULL,
   `prodi` varchar(2) NOT NULL,
   `pesan` varchar(300) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `tbl_db_2611500013`

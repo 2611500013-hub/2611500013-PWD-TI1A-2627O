@@ -39,11 +39,24 @@ baseline materi Pertemuan 10. Artefak tersebut dipertahankan, dan file
 
 ## Database
 
-Pastikan database `db_pwd_2611500013` sudah dibuat, lalu import
-`tbl_db_2611500013.sql` ke dalamnya untuk membuat tabel dan memuat data contoh.
+Dump `tbl_db_2611500013.sql` membuat database `db_pwd_2611500013` jika belum ada,
+memilihnya, lalu membuat tabel dan memuat satu baris data contoh. Collation
+`utf8mb4_unicode_ci` digunakan agar dump kompatibel dengan MySQL dan MariaDB.
+
+Untuk menjalankan di Laragon:
+
+1. Klik **Start All** di Laragon agar Apache dan MySQL aktif.
+2. Buka phpMyAdmin dari menu Laragon atau kunjungi
+   `http://localhost/phpmyadmin/`.
+3. Pilih tab **Import**, pilih `tbl_db_2611500013.sql`, lalu klik **Import/Go**.
+   Database `db_pwd_2611500013` akan muncul di daftar database.
+4. Buka situs di
+   `http://localhost/PWD/2627O/TI1A/2611500013-PWD-TI1A-2627O/pertemuan-10/`.
+
 Secara default koneksi memakai host `127.0.0.1`, pengguna `root`, dan kata sandi
-kosong (konfigurasi Laragon lokal). Nilai tersebut dapat diubah lewat variabel
-lingkungan `DB_HOST`, `DB_NAME`, `DB_USER`, dan `DB_PASSWORD`.
+kosong (konfigurasi Laragon lokal). Pastikan ekstensi PDO MySQL aktif di PHP.
+Nilai koneksi dapat diubah lewat variabel lingkungan `DB_HOST`, `DB_NAME`,
+`DB_USER`, dan `DB_PASSWORD`.
 
 Formulir Kontak memvalidasi data di sisi server lalu menyimpannya ke tabel
 `tbl_db_2611500013`. Pengiriman yang gagal menampilkan pesan dan mencatat detail
