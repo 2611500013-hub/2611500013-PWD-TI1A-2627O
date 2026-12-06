@@ -10,12 +10,13 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 - Mempertahankan koneksi mysqli, operasi tambah data kontak, dan tampilan data
   kontak dari database.
 - Mempertahankan nomor tampilan data kontak yang berurutan mulai dari 0.
+- Mengaktifkan session untuk pola PRG, pesan flash satu kali, dan pengisian
+  kembali nilai formulir setelah validasi atau penyimpanan gagal.
 - Menyalin artefak Pertemuan 10 sebagai baseline Pertemuan 11.
 - Menghubungkan halaman utama ke database menggunakan mysqli.
-- Mengambil seluruh data dari `tbl_db_2611500013` ke larik `$dataKontak`.
+- Mengambil seluruh data dari `tbl_kontak_2611500013` ke larik `$dataKontak`.
 - Menampilkan seluruh data kontak yang tersimpan di bawah formulir, diurutkan
   berdasarkan waktu submit dan diberi nomor tampilan mulai dari 0.
-- Menonaktifkan `session_start()` untuk latihan ini.
 
 ## Artefak warisan dari Pertemuan 10
 
@@ -32,22 +33,24 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 ## File utama
 
 - `index.php` — halaman profil dan formulir; membaca data kontak dari database,
-  serta memvalidasi dan menyimpan kiriman formulir. Pemanggilan `session_start()`
-  dinonaktifkan untuk latihan ini.
+  memvalidasi dan menyimpan kiriman formulir, serta menggunakan session untuk
+  PRG, pesan flash, dan old input.
 - `fungsi.php` — definisi fungsi `bersihkan()`.
 - `koneksi.php` — konfigurasi dan koneksi mysqli ke database MySQL.
 - `indexGet.php` — halaman latihan formulir dengan metode GET.
 - `script.js` — navigasi responsif dan validasi formulir sisi klien.
 - `style.css` — gaya dan tata letak halaman.
 - `img/foto-profil.jpg` — gambar profil.
-- `tbl_db_2611500013.sql` — dump SQL untuk database `db_pwd_2611500013`,
-  termasuk tabel `tbl_db_2611500013` dan satu baris data contoh.
+- `tbl_db_2611500013.sql` — ekspor terbaru seluruh database
+  `db_pwd_2611500013`, termasuk tabel lama dan tabel kontak aktif beserta data
+  hasil pengujian.
 
 ## Database
 
-Dump `tbl_db_2611500013.sql` membuat database `db_pwd_2611500013` jika belum ada,
-memilihnya, lalu membuat tabel dan memuat satu baris data contoh. Collation
-`utf8mb4_unicode_ci` digunakan agar dump kompatibel dengan MySQL dan MariaDB.
+File `tbl_db_2611500013.sql` merupakan ekspor terbaru database
+`db_pwd_2611500013`. Database tersebut memiliki tabel lama `tbl_db_2611500013`
+dan tabel yang digunakan aplikasi, `tbl_kontak_2611500013`. Tabel aktif berisi
+data contoh Andi serta hasil submit uji Budi Santoso dengan ID database 2.
 
 Untuk menjalankan di Laragon:
 
@@ -66,9 +69,51 @@ MySQL Anda berbeda. Pastikan ekstensi mysqli aktif di PHP. Laporan galat mysqli
 otomatis dinonaktifkan; jika koneksi gagal, aplikasi menampilkan pesan melalui
 `die()`.
 
-Formulir Kontak memvalidasi data di sisi server lalu menyimpannya ke tabel
-`tbl_db_2611500013`. Pengiriman yang gagal menampilkan pesan dan mencatat detail
-teknis ke log PHP.
+Formulir Kontak menormalisasi input string dengan pemeriksaan tipe dan `trim()`,
+memfilter checkbox `minat[]` agar hanya menerima `HTML` atau `CSS`, lalu
+mengumpulkan pesan untuk setiap validasi yang gagal ke dalam `$errors`. Semua
+nilai yang sudah dinormalisasi disimpan di `$oldInput` untuk mengisi kembali
+formulir jika validasi atau penyimpanan gagal.
+
+Jika `$errors` berisi pesan, query INSERT tidak dijalankan; daftar error dan
+`$oldInput` disimpan ke session, serta pesan sukses lama dihapus. Jika validasi
+lolos, aplikasi menyiapkan query, mengikat parameter, lalu memeriksa hasil
+`mysqli_stmt_execute()`. Kegagalan menyiapkan, mengikat, atau menjalankan query
+dicatat ke log dan ditampilkan sebagai pesan error dengan nilai formulir tetap
+tersedia. Statement ditutup di blok `finally`.
+
+Data valid yang dikirim dari Formulir Kontak disimpan ke tabel
+`tbl_kontak_2611500013` menggunakan `mysqli_prepare()` dan
+`mysqli_stmt_bind_param()` dengan placeholder. Parameter semester dikirim
+sebagai integer (`i`), sedangkan tujuh parameter lainnya dikirim sebagai string
+(`s`). Pengiriman yang gagal menampilkan pesan dan mencatat detail teknis ke log
+PHP. Setiap kiriman POST dialihkan kembali ke `index.php#contact`; pesan
+keberhasilan atau error hanya ditampilkan sekali. Jika validasi atau penyimpanan
+gagal, nilai formulir dipulihkan dari session setelah di-escape dengan
+`bersihkan()`. Pada pemuatan GET setelah redirect, pesan error dibaca sebagai
+`$errors`, kemudian `form_errors`, `status_validasi`, dan `old_input` langsung
+dihapus dari session agar tidak muncul kembali saat halaman di-refresh.
+
+## Hasil Pengujian Pertemuan 12
+
+- **Validasi PHP dan old input:** pengujian POST langsung dilakukan tanpa
+  mengubah atribut `data-validation="contact"` di file. Nama `Al`, email
+  `https://gmail.com`, semester `20`, dan tanpa pilihan minat menampilkan daftar
+  error dari PHP. Nilai yang dikirim kembali terisi pada formulir dan jumlah
+  record tidak bertambah.
+- **CREATE dan READ:** submit valid Budi Santoso
+  (`budi@atmaluhur.ac.id`, semester 3, minat HTML dan CSS, prodi SI) berhasil.
+  Flash sukses tampil, formulir kosong setelah redirect, dan data muncul di
+  tabel halaman. ID database tercatat 2; jumlah record tabel aktif bertambah
+  dari 1 menjadi 2.
+- **PRG dan refresh:** setelah halaman hasil redirect di-refresh, flash sukses
+  hilang dan jumlah record tetap 2, sehingga submit tidak terulang.
+- **Penanganan gagal INSERT:** jalur prepare, bind, dan execute telah diperiksa
+  di kode. Kegagalan dicatat ke log, pesan error dan old input disimpan ke
+  session, serta statement ditutup di `finally`. Skenario gagal INSERT tidak
+  dipicu secara runtime.
+- **Ekspor database:** `tbl_db_2611500013.sql` diekspor dari database lokal
+  setelah pengujian dan diverifikasi memuat tabel aktif serta record Budi.
 
 ## Cara kerja `bersihkan()`
 
@@ -95,7 +140,7 @@ sedangkan `ENT_SUBSTITUTE` menangani byte UTF-8 yang tidak valid.
 Contoh penggunaan untuk menampilkan nilai formulir:
 
 ```php
-<?= bersihkan($_SESSION["data_kontak"]["nama"] ?? "") ?>
+<?= bersihkan($_SESSION["old_input"]["nama"] ?? "") ?>
 ```
 
 Misalnya nilai yang diterima adalah:
