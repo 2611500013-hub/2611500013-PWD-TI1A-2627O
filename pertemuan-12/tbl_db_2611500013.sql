@@ -81,7 +81,7 @@ CREATE TABLE `tbl_kontak_2611500013` (
 
 LOCK TABLES `tbl_kontak_2611500013` WRITE;
 /*!40000 ALTER TABLE `tbl_kontak_2611500013` DISABLE KEYS */;
-INSERT INTO `tbl_kontak_2611500013` VALUES (1,'Andi','andi@example.com',2,'2026-11-15','pertanyaan','HTML, CSS','TI','Saya ingin belajar pemrograman web.'),(2,'Budi Santoso','budi@atmaluhur.ac.id',3,'2026-12-20','pertanyaan','HTML, CSS','SI','Pengujian valid Pertemuan 12');
+INSERT INTO `tbl_kontak_2611500013` VALUES (1,'Andi','andi@example.com',2,'2026-11-15','pertanyaan','HTML, CSS','TI','Saya ingin belajar pemrograman web.'),(2,'Ricko Ferdian','2611500013@atmaluhur.ac.id',3,'2026-12-20','pertanyaan','HTML, CSS','SI','Pengujian valid Pertemuan 12');
 /*!40000 ALTER TABLE `tbl_kontak_2611500013` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -94,4 +94,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-06 19:58:46
+-- Dump completed on 2026-12-06 20:03:19

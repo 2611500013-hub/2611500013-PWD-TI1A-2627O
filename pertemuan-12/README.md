@@ -50,7 +50,9 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 File `tbl_db_2611500013.sql` merupakan ekspor terbaru database
 `db_pwd_2611500013`. Database tersebut memiliki tabel lama `tbl_db_2611500013`
 dan tabel yang digunakan aplikasi, `tbl_kontak_2611500013`. Tabel aktif berisi
-data contoh Andi serta hasil submit uji Budi Santoso dengan ID database 2.
+data contoh Andi serta record ID 2 atas nama Ricko Ferdian
+(`2611500013@atmaluhur.ac.id`). Nama dan email record ID 2 diperbarui atas
+permintaan; kolom lainnya masih memakai nilai dari data uji.
 
 Untuk menjalankan di Laragon:
 
@@ -105,7 +107,9 @@ dihapus dari session agar tidak muncul kembali saat halaman di-refresh.
   (`budi@atmaluhur.ac.id`, semester 3, minat HTML dan CSS, prodi SI) berhasil.
   Flash sukses tampil, formulir kosong setelah redirect, dan data muncul di
   tabel halaman. ID database tercatat 2; jumlah record tabel aktif bertambah
-  dari 1 menjadi 2.
+  dari 1 menjadi 2. Atas permintaan, nama dan email pada record ID 2 kemudian
+  diperbarui menjadi Ricko Ferdian (`2611500013@atmaluhur.ac.id`); kolom lainnya
+  tetap memakai nilai uji.
 - **PRG dan refresh:** setelah halaman hasil redirect di-refresh, flash sukses
   hilang dan jumlah record tetap 2, sehingga submit tidak terulang.
 - **Penanganan gagal INSERT:** jalur prepare, bind, dan execute telah diperiksa
@@ -113,7 +117,8 @@ dihapus dari session agar tidak muncul kembali saat halaman di-refresh.
   session, serta statement ditutup di `finally`. Skenario gagal INSERT tidak
   dipicu secara runtime.
 - **Ekspor database:** `tbl_db_2611500013.sql` diekspor dari database lokal
-  setelah pengujian dan diverifikasi memuat tabel aktif serta record Budi.
+  setelah pengujian dan diverifikasi memuat tabel aktif serta record ID 2 dengan
+  nama dan email yang diperbarui.
 
 ## Cara kerja `bersihkan()`
 
