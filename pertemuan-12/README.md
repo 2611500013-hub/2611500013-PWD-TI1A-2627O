@@ -12,6 +12,8 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 - Mempertahankan nomor tampilan data kontak yang berurutan mulai dari 0.
 - Mengaktifkan session untuk pola PRG, pesan flash satu kali, dan pengisian
   kembali nilai formulir setelah validasi atau penyimpanan gagal.
+- Menampilkan hasil Rencana Kegiatan Mahasiswa setelah tabel data kontak
+  database, dengan redirect sukses ke kartu hasil tersebut.
 - Menyalin artefak Pertemuan 10 sebagai baseline Pertemuan 11.
 - Menghubungkan halaman utama ke database menggunakan mysqli.
 - Mengambil seluruh data dari `tbl_kontak_2611500013` ke larik `$dataKontak`.
@@ -33,8 +35,9 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 ## File utama
 
 - `index.php` — halaman profil dan formulir; membaca data kontak dari database,
-  memvalidasi dan menyimpan kiriman formulir, serta menggunakan session untuk
-  PRG, pesan flash, dan old input.
+  memvalidasi dan menyimpan kiriman formulir, menampilkan hasil Rencana Kegiatan
+  dekat tabel database, serta menggunakan session untuk PRG, pesan flash, dan
+  old input. Data Rencana Kegiatan disimpan di session, bukan tabel kontak.
 - `fungsi.php` — definisi fungsi `bersihkan()`.
 - `koneksi.php` — konfigurasi dan koneksi mysqli ke database MySQL.
 - `indexGet.php` — halaman latihan formulir dengan metode GET.

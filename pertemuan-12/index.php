@@ -60,22 +60,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		) {
 			$_SESSION["error_kegiatan"] = "Lengkapi semua data kegiatan dengan benar.";
 			unset($_SESSION["sukses_kegiatan"], $_SESSION["data_kegiatan"]);
-		} else {
-			$_SESSION["data_kegiatan"] = [
-				"nim_mahasiswa" => $nimMahasiswa,
-				"nama" => $namaKegiatan,
-				"kategori" => $kategoriKegiatan,
-				"dosen_pembimbing" => $dosenPembimbing,
-				"target_peserta" => $targetPeserta,
-				"tanggal" => $tanggalPelaksanaan,
-				"lokasi" => $lokasiKegiatan,
-				"deskripsi" => $deskripsiKegiatan,
-			];
-			$_SESSION["sukses_kegiatan"] = true;
-			unset($_SESSION["error_kegiatan"]);
+			header("Location: index.php#rencana-kegiatan");
+			exit;
 		}
 
-		header("Location: index.php#rencana-kegiatan");
+		$_SESSION["data_kegiatan"] = [
+			"nim_mahasiswa" => $nimMahasiswa,
+			"nama" => $namaKegiatan,
+			"kategori" => $kategoriKegiatan,
+			"dosen_pembimbing" => $dosenPembimbing,
+			"target_peserta" => $targetPeserta,
+			"tanggal" => $tanggalPelaksanaan,
+			"lokasi" => $lokasiKegiatan,
+			"deskripsi" => $deskripsiKegiatan,
+		];
+		$_SESSION["sukses_kegiatan"] = true;
+		unset($_SESSION["error_kegiatan"]);
+
+		header("Location: index.php#hasilKegiatan");
 		exit;
 	}
 
@@ -378,52 +380,6 @@ switch ($programStudi) {
 					<?php unset($_SESSION["error_kegiatan"]); ?>
 				<?php endif; ?>
 
-				<?php if (isset($_SESSION["sukses_kegiatan"], $_SESSION["data_kegiatan"])): ?>
-					<article class="kegiatan-success-card" role="status">
-						<div class="kegiatan-card-header">
-							<div>
-								<p class="kegiatan-card-eyebrow">Rencana tersimpan</p>
-								<h3>Kegiatan Berhasil Direncanakan!</h3>
-							</div>
-							<span class="kegiatan-status-badge">Terjadwal</span>
-						</div>
-						<dl class="kegiatan-data-grid">
-							<div class="kegiatan-data-item">
-								<dt>Informasi Pengusul</dt>
-								<dd><?= bersihkan($_SESSION["data_kegiatan"]["nim_mahasiswa"]) ?></dd>
-							</div>
-							<div class="kegiatan-data-item">
-								<dt>Nama Kegiatan</dt>
-								<dd><?= bersihkan($_SESSION["data_kegiatan"]["nama"]) ?></dd>
-							</div>
-							<div class="kegiatan-data-item">
-								<dt>Kategori Kegiatan</dt>
-								<dd><?= bersihkan($_SESSION["data_kegiatan"]["kategori"]) ?></dd>
-							</div>
-							<div class="kegiatan-data-item">
-								<dt>Dosen Penanggung Jawab / Pembimbing</dt>
-								<dd><?= bersihkan($_SESSION["data_kegiatan"]["dosen_pembimbing"]) ?></dd>
-							</div>
-							<div class="kegiatan-data-item">
-								<dt>Target Peserta</dt>
-								<dd><?= bersihkan($_SESSION["data_kegiatan"]["target_peserta"]) ?></dd>
-							</div>
-							<div class="kegiatan-data-item">
-								<dt>Tanggal Pelaksanaan</dt>
-								<dd><?= bersihkan($_SESSION["data_kegiatan"]["tanggal"]) ?></dd>
-							</div>
-							<div class="kegiatan-data-item">
-								<dt>Lokasi Kegiatan</dt>
-								<dd><?= bersihkan($_SESSION["data_kegiatan"]["lokasi"]) ?></dd>
-							</div>
-							<div class="kegiatan-data-item kegiatan-data-description">
-								<dt>Deskripsi Kegiatan</dt>
-								<dd><?= nl2br(bersihkan($_SESSION["data_kegiatan"]["deskripsi"])) ?></dd>
-							</div>
-						</dl>
-					</article>
-				<?php endif; ?>
-
 				<form id="formKegiatan" action="index.php#rencana-kegiatan" method="post">
 					<input type="hidden" name="action" value="submit_rencana">
 
@@ -487,6 +443,7 @@ switch ($programStudi) {
 					<button type="reset">Batal</button>
 				</form>
 			</div>
+
 		</section>
 
 		<section id="contact">
@@ -630,6 +587,52 @@ switch ($programStudi) {
 					</tbody>
 				</table>
 			</div>
+
+			<?php if (isset($_SESSION["sukses_kegiatan"], $_SESSION["data_kegiatan"])): ?>
+				<article id="hasilKegiatan" class="kegiatan-success-card" role="status">
+					<div class="kegiatan-card-header">
+						<div>
+							<p class="kegiatan-card-eyebrow">Rencana tersimpan</p>
+							<h3>Kegiatan Berhasil Direncanakan!</h3>
+						</div>
+						<span class="kegiatan-status-badge">Terjadwal</span>
+					</div>
+					<dl class="kegiatan-data-grid">
+						<div class="kegiatan-data-item">
+							<dt>Informasi Pengusul</dt>
+							<dd><?= bersihkan($_SESSION["data_kegiatan"]["nim_mahasiswa"]) ?></dd>
+						</div>
+						<div class="kegiatan-data-item">
+							<dt>Nama Kegiatan</dt>
+							<dd><?= bersihkan($_SESSION["data_kegiatan"]["nama"]) ?></dd>
+						</div>
+						<div class="kegiatan-data-item">
+							<dt>Kategori Kegiatan</dt>
+							<dd><?= bersihkan($_SESSION["data_kegiatan"]["kategori"]) ?></dd>
+						</div>
+						<div class="kegiatan-data-item">
+							<dt>Dosen Penanggung Jawab / Pembimbing</dt>
+							<dd><?= bersihkan($_SESSION["data_kegiatan"]["dosen_pembimbing"]) ?></dd>
+						</div>
+						<div class="kegiatan-data-item">
+							<dt>Target Peserta</dt>
+							<dd><?= bersihkan($_SESSION["data_kegiatan"]["target_peserta"]) ?></dd>
+						</div>
+						<div class="kegiatan-data-item">
+							<dt>Tanggal Pelaksanaan</dt>
+							<dd><?= bersihkan($_SESSION["data_kegiatan"]["tanggal"]) ?></dd>
+						</div>
+						<div class="kegiatan-data-item">
+							<dt>Lokasi Kegiatan</dt>
+							<dd><?= bersihkan($_SESSION["data_kegiatan"]["lokasi"]) ?></dd>
+						</div>
+						<div class="kegiatan-data-item kegiatan-data-description">
+							<dt>Deskripsi Kegiatan</dt>
+							<dd><?= nl2br(bersihkan($_SESSION["data_kegiatan"]["deskripsi"])) ?></dd>
+						</div>
+					</dl>
+				</article>
+			<?php endif; ?>
 		</section>
 	</main>
 
