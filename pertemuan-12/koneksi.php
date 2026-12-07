@@ -12,3 +12,6 @@ if (!$koneksi) {
 }
 
 mysqli_set_charset($koneksi, "utf8mb4");
+if (!mysqli_query($koneksi, "SET SESSION sql_mode = IF(FIND_IN_SET('NO_AUTO_VALUE_ON_ZERO', @@SESSION.sql_mode), @@SESSION.sql_mode, CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'NO_AUTO_VALUE_ON_ZERO'))")) {
+	die("Gagal mengaktifkan dukungan ID 0: " . mysqli_error($koneksi));
+}

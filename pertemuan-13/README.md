@@ -9,7 +9,7 @@ baseline. Konfigurasi personal tetap menggunakan database
 - **Persiapan (B):** seluruh berkas dan aset P12 disalin ke folder ini.
 - **Tautan Edit (D):** setiap baris tabel kontak menampilkan primary key
   database dan tautan `Edit` dengan URL `index.php?id=<id>#contact`.
-- **Validasi ID (E):** nilai GET `id` harus berupa integer positif; nilai
+- **Validasi ID (E):** nilai GET `id` harus berupa integer non-negatif; nilai
   tidak valid dan record yang tidak ditemukan menampilkan pesan di bawah
   formulir.
 - **SELECT aman (F):** satu record dibaca dengan prepared statement dan
@@ -19,22 +19,37 @@ baseline. Konfigurasi personal tetap menggunakan database
   minat diurai dari string database. Dalam mode edit, tombol Kirim/Batal
   disembunyikan dan submit dinonaktifkan. Fitur UPDATE belum menjadi bagian
   praktikum ini.
+- **ID database mulai dari 0:** P12 dan P13 menampilkan primary key sebenarnya.
+  Jika tabel kosong, INSERT pertama menyimpan ID 0; `NO_AUTO_VALUE_ON_ZERO`
+  mencegah MySQL mengubahnya menjadi ID otomatis. INSERT berikutnya memakai
+  AUTO_INCREMENT dan dimulai dari 1.
 - Kartu hasil Rencana Kegiatan Mahasiswa diletakkan kembali di dalam bagian
   Rencana Kegiatan, bukan di bawah tabel kontak.
 
 ## Pengujian
 
-- `php -l pertemuan-13/index.php` — lulus, tidak ada kesalahan sintaks.
-- Struktur SQL salinan diperiksa: tabel `tbl_kontak_2611500013` memiliki
-  kolom `id` bertipe `INT`, `AUTO_INCREMENT`, dan `PRIMARY KEY`.
+- Lint PHP P12 dan P13 lulus; tidak ada kesalahan sintaks pada file yang diubah.
+- Dump SQL diperiksa: tabel `tbl_kontak_2611500013` memiliki kolom `id`
+  bertipe `INT`, `AUTO_INCREMENT`, dan `PRIMARY KEY`; data contoh memakai ID
+  0 dan 1 dengan AUTO_INCREMENT berikutnya 2.
 - Pengujian GET (ID valid, ID tidak valid, serta ID yang tidak ditemukan)
-  belum dapat dijalankan karena MySQL lokal tidak aktif saat pemeriksaan
-  (koneksi ke `127.0.0.1` ditolak). Jalankan Laragon/MySQL dan impor SQL untuk
-  menyelesaikan pengujian runtime.
+  serta INSERT ID 0/1 belum dapat dijalankan karena MySQL lokal tidak aktif
+  saat pemeriksaan (koneksi ke `127.0.0.1` ditolak). Jalankan Laragon/MySQL dan
+  impor SQL untuk menyelesaikan pengujian runtime.
 
 ## Database dan menjalankan aplikasi
 
-`tbl_db_2611500013.sql` adalah salinan ekspor database dari P12, bukan ekspor
-baru hasil pengujian P13. Impor file tersebut melalui phpMyAdmin untuk
-menyiapkan `db_pwd_2611500013`, lalu jalankan Apache dan MySQL melalui Laragon
-dan buka folder `pertemuan-13` di browser.
+`tbl_db_2611500013.sql` berisi database `db_pwd_2611500013` dengan contoh ID
+kontak 0 dan 1. Impor melalui phpMyAdmin untuk menyiapkan database.
+
+Jika database lama sudah diimpor dan ID kontaknya masih mulai dari 1, setelah
+membuat cadangan jalankan migrasi berikut sekali melalui phpMyAdmin:
+
+```sql
+UPDATE tbl_kontak_2611500013 SET id = id - 1 ORDER BY id ASC;
+ALTER TABLE tbl_kontak_2611500013 AUTO_INCREMENT = 2;
+```
+
+Jangan jalankan migrasi tersebut pada dump yang sudah memiliki ID 0 dan 1.
+Jalankan Apache dan MySQL melalui Laragon, lalu buka folder `pertemuan-13` di
+browser.

@@ -72,7 +72,7 @@ CREATE TABLE `tbl_kontak_2611500013` (
   `prodi` varchar(2) COLLATE utf8mb4_unicode_ci NOT NULL,
   `pesan` varchar(300) COLLATE utf8mb4_unicode_ci NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -81,7 +81,7 @@ CREATE TABLE `tbl_kontak_2611500013` (
 
 LOCK TABLES `tbl_kontak_2611500013` WRITE;
 /*!40000 ALTER TABLE `tbl_kontak_2611500013` DISABLE KEYS */;
-INSERT INTO `tbl_kontak_2611500013` VALUES (1,'Andi','andi@example.com',2,'2026-11-15','pertanyaan','HTML, CSS','TI','Saya ingin belajar pemrograman web.'),(2,'Ricko Ferdian','2611500013@atmaluhur.ac.id',3,'2026-12-20','pertanyaan','HTML, CSS','SI','Pengujian valid Pertemuan 12');
+INSERT INTO `tbl_kontak_2611500013` VALUES (0,'Andi','andi@example.com',2,'2026-11-15','pertanyaan','HTML, CSS','TI','Saya ingin belajar pemrograman web.'),(1,'Ricko Ferdian','2611500013@atmaluhur.ac.id',3,'2026-12-20','pertanyaan','HTML, CSS','SI','Pengujian valid Pertemuan 12');
 /*!40000 ALTER TABLE `tbl_kontak_2611500013` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

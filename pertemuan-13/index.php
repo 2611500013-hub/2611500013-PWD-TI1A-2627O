@@ -24,7 +24,7 @@ $dataEdit = null;
 if (isset($_GET["id"])) {
 	$idInput = is_string($_GET["id"]) ? trim($_GET["id"]) : "";
 	$idValid = filter_var($idInput, FILTER_VALIDATE_INT, [
-		"options" => ["min_range" => 1],
+		"options" => ["min_range" => 0],
 	]);
 
 	if ($idValid === false) {
@@ -213,10 +213,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	} else {
 		$stmt = false;
 		try {
-			$sqlInsert = "INSERT INTO tbl_kontak_2611500013
-				(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
-			VALUES
-				(?, ?, ?, ?, ?, ?, ?, ?)";
+			if ($dataKontak === []) {
+				if (!mysqli_query($koneksi, "ALTER TABLE tbl_kontak_2611500013 AUTO_INCREMENT = 1")) {
+					throw new RuntimeException("Gagal mengatur ID awal: " . mysqli_error($koneksi));
+				}
+				$sqlInsert = "INSERT INTO tbl_kontak_2611500013
+					(id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+				VALUES
+					(0, ?, ?, ?, ?, ?, ?, ?, ?)";
+			} else {
+				$sqlInsert = "INSERT INTO tbl_kontak_2611500013
+					(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+				VALUES
+					(?, ?, ?, ?, ?, ?, ?, ?)";
+			}
 			$stmt = mysqli_prepare($koneksi, $sqlInsert);
 			if ($stmt === false) {
 				throw new RuntimeException("Gagal menyiapkan query: " . mysqli_error($koneksi));

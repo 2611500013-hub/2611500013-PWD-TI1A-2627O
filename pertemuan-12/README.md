@@ -9,7 +9,7 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 - Menyalin seluruh file dan aset dari Pertemuan 11 sebagai baseline Pertemuan 12.
 - Mempertahankan koneksi mysqli, operasi tambah data kontak, dan tampilan data
   kontak dari database.
-- Mempertahankan nomor tampilan data kontak yang berurutan mulai dari 0.
+- Menampilkan primary key database sebagai ID; data kontak dimulai dari ID 0.
 - Mengaktifkan session untuk pola PRG, pesan flash satu kali, dan pengisian
   kembali nilai formulir setelah validasi atau penyimpanan gagal.
 - Menampilkan hasil Rencana Kegiatan Mahasiswa setelah tabel data kontak
@@ -18,7 +18,7 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 - Menghubungkan halaman utama ke database menggunakan mysqli.
 - Mengambil seluruh data dari `tbl_kontak_2611500013` ke larik `$dataKontak`.
 - Menampilkan seluruh data kontak yang tersimpan di bawah formulir, diurutkan
-  berdasarkan waktu submit dan diberi nomor tampilan mulai dari 0.
+  berdasarkan primary key.
 
 ## Artefak warisan dari Pertemuan 10
 
@@ -44,18 +44,26 @@ dan tabel data kontak dari Pertemuan 11 dipertahankan.
 - `script.js` — navigasi responsif dan validasi formulir sisi klien.
 - `style.css` — gaya dan tata letak halaman.
 - `img/foto-profil.jpg` — gambar profil.
-- `tbl_db_2611500013.sql` — ekspor terbaru seluruh database
-  `db_pwd_2611500013`, termasuk tabel lama dan tabel kontak aktif beserta data
-  hasil pengujian.
+- `tbl_db_2611500013.sql` — dump database `db_pwd_2611500013`, termasuk tabel
+  lama dan tabel kontak aktif dengan primary key yang dimulai dari 0.
 
 ## Database
 
-File `tbl_db_2611500013.sql` merupakan ekspor terbaru database
-`db_pwd_2611500013`. Database tersebut memiliki tabel lama `tbl_db_2611500013`
-dan tabel yang digunakan aplikasi, `tbl_kontak_2611500013`. Tabel aktif berisi
-data contoh Andi serta record ID 2 atas nama Ricko Ferdian
-(`2611500013@atmaluhur.ac.id`). Nama dan email record ID 2 diperbarui atas
-permintaan; kolom lainnya masih memakai nilai dari data uji.
+File `tbl_db_2611500013.sql` berisi database `db_pwd_2611500013`. Database
+tersebut memiliki tabel lama `tbl_db_2611500013`
+dan tabel yang digunakan aplikasi, `tbl_kontak_2611500013`. Pada dump yang
+diperbarui, tabel aktif berisi data contoh Andi dengan ID 0 dan Ricko Ferdian
+(`2611500013@atmaluhur.ac.id`) dengan ID 1. AUTO_INCREMENT berikutnya dimulai
+dari 2. Jika database lokal masih memakai ID lama 1 dan 2, setelah membuat
+cadangan jalankan migrasi ini satu kali melalui phpMyAdmin:
+
+```sql
+UPDATE tbl_kontak_2611500013 SET id = id - 1 ORDER BY id ASC;
+ALTER TABLE tbl_kontak_2611500013 AUTO_INCREMENT = 2;
+```
+
+Jangan jalankan migrasi jika data sudah memakai ID 0 dan 1; mengimpor dump
+yang diperbarui juga menyiapkan ID tersebut.
 
 Untuk menjalankan di Laragon:
 
@@ -72,7 +80,8 @@ sandi kosong, dan database `db_pwd_2611500013` (pengaturan Laragon lokal).
 Sesuaikan nilai `$host`, `$user`, `$password`, dan `$database` jika konfigurasi
 MySQL Anda berbeda. Pastikan ekstensi mysqli aktif di PHP. Laporan galat mysqli
 otomatis dinonaktifkan; jika koneksi gagal, aplikasi menampilkan pesan melalui
-`die()`.
+`die()`. Koneksi mengaktifkan `NO_AUTO_VALUE_ON_ZERO`, agar ID eksplisit 0
+disimpan sebagai primary key, bukan dianggap permintaan ID otomatis.
 
 Formulir Kontak menormalisasi input string dengan pemeriksaan tipe dan `trim()`,
 memfilter checkbox `minat[]` agar hanya menerima `HTML` atau `CSS`, lalu
@@ -110,18 +119,19 @@ dihapus dari session agar tidak muncul kembali saat halaman di-refresh.
   (`budi@atmaluhur.ac.id`, semester 3, minat HTML dan CSS, prodi SI) berhasil.
   Flash sukses tampil, formulir kosong setelah redirect, dan data muncul di
   tabel halaman. ID database tercatat 2; jumlah record tabel aktif bertambah
-  dari 1 menjadi 2. Atas permintaan, nama dan email pada record ID 2 kemudian
-  diperbarui menjadi Ricko Ferdian (`2611500013@atmaluhur.ac.id`); kolom lainnya
-  tetap memakai nilai uji.
+  dari 1 menjadi 2. Pengujian ini dilakukan sebelum primary key digeser menjadi
+  0 dan 1; dump yang diperbarui kini memakai ID Andi 0 dan Ricko Ferdian 1.
 - **PRG dan refresh:** setelah halaman hasil redirect di-refresh, flash sukses
   hilang dan jumlah record tetap 2, sehingga submit tidak terulang.
 - **Penanganan gagal INSERT:** jalur prepare, bind, dan execute telah diperiksa
   di kode. Kegagalan dicatat ke log, pesan error dan old input disimpan ke
   session, serta statement ditutup di `finally`. Skenario gagal INSERT tidak
   dipicu secara runtime.
-- **Ekspor database:** `tbl_db_2611500013.sql` diekspor dari database lokal
-  setelah pengujian dan diverifikasi memuat tabel aktif serta record ID 2 dengan
-  nama dan email yang diperbarui.
+- **Database ID mulai 0:** dump SQL diperbarui agar data contoh tabel aktif
+  memiliki ID 0 dan 1 serta nilai AUTO_INCREMENT berikutnya 2. Database lokal
+  yang sudah terimpor sebelumnya perlu diimpor ulang atau dimigrasikan agar
+  nilai primary key-nya ikut berubah. Migrasi runtime belum diuji karena MySQL
+  lokal tidak aktif saat pembaruan.
 
 ## Cara kerja `bersihkan()`
 

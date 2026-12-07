@@ -161,10 +161,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	} else {
 		$stmt = false;
 		try {
-			$sqlInsert = "INSERT INTO tbl_kontak_2611500013
-				(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
-			VALUES
-				(?, ?, ?, ?, ?, ?, ?, ?)";
+			if ($dataKontak === []) {
+				if (!mysqli_query($koneksi, "ALTER TABLE tbl_kontak_2611500013 AUTO_INCREMENT = 1")) {
+					throw new RuntimeException("Gagal mengatur ID awal: " . mysqli_error($koneksi));
+				}
+				$sqlInsert = "INSERT INTO tbl_kontak_2611500013
+					(id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+				VALUES
+					(0, ?, ?, ?, ?, ?, ?, ?, ?)";
+			} else {
+				$sqlInsert = "INSERT INTO tbl_kontak_2611500013
+					(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+				VALUES
+					(?, ?, ?, ?, ?, ?, ?, ?)";
+			}
 			$stmt = mysqli_prepare($koneksi, $sqlInsert);
 			if ($stmt === false) {
 				throw new RuntimeException("Gagal menyiapkan query: " . mysqli_error($koneksi));
@@ -569,10 +579,9 @@ switch ($programStudi) {
 								<td colspan="9">Belum ada data yang disubmit.</td>
 							</tr>
 						<?php else: ?>
-							<?php $nomorKontak = 0; ?>
 							<?php foreach ($dataKontak as $barisKontak): ?>
 								<tr>
-									<td><?= $nomorKontak++ ?></td>
+									<td><?= bersihkan($barisKontak["id"]) ?></td>
 									<td><?= bersihkan($barisKontak["nama"]) ?></td>
 									<td><?= bersihkan($barisKontak["email"]) ?></td>
 									<td><?= bersihkan($barisKontak["semester"]) ?></td>
