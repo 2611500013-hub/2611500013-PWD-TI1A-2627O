@@ -32,18 +32,20 @@ baseline. Konfigurasi personal tetap menggunakan database
 - Dump SQL diperiksa: tabel `tbl_kontak_2611500013` memiliki kolom `id`
   bertipe `INT`, `AUTO_INCREMENT`, dan `PRIMARY KEY`; data contoh memakai ID
   0 dan 1 dengan AUTO_INCREMENT berikutnya 2.
-- Pengujian GET (ID valid, ID tidak valid, serta ID yang tidak ditemukan)
-  serta INSERT ID 0/1 belum dapat dijalankan karena MySQL lokal tidak aktif
-  saat pemeriksaan (koneksi ke `127.0.0.1` ditolak). Jalankan Laragon/MySQL dan
-  impor SQL untuk menyelesaikan pengujian runtime.
+- Database Laragon dimigrasikan tanpa kehilangan data: ID yang sebelumnya
+  1–4 kini 0–3 dan AUTO_INCREMENT berikutnya 4.
+- Pengujian runtime halaman Edit lulus untuk ID 0 (record Andi berhasil
+  diprefill), ID 5 (record tidak ditemukan), dan ID -1 (ID tidak valid).
 
 ## Database dan menjalankan aplikasi
 
 `tbl_db_2611500013.sql` berisi database `db_pwd_2611500013` dengan contoh ID
-kontak 0 dan 1. Impor melalui phpMyAdmin untuk menyiapkan database.
+kontak 0 dan 1. Impor melalui phpMyAdmin untuk menyiapkan database. Database
+Laragon yang sedang digunakan sudah dimigrasikan dan memiliki ID kontak 0–3,
+dengan AUTO_INCREMENT berikutnya 4.
 
-Jika database lama sudah diimpor dan ID kontaknya masih mulai dari 1, setelah
-membuat cadangan jalankan migrasi berikut sekali melalui phpMyAdmin:
+Untuk instalasi lain yang sudah memiliki data dengan ID mulai dari 1, buat
+cadangan lalu jalankan migrasi berikut sekali melalui phpMyAdmin:
 
 ```sql
 UPDATE tbl_kontak_2611500013 SET id = id - 1 ORDER BY id ASC;

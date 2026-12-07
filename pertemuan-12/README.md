@@ -54,7 +54,9 @@ tersebut memiliki tabel lama `tbl_db_2611500013`
 dan tabel yang digunakan aplikasi, `tbl_kontak_2611500013`. Pada dump yang
 diperbarui, tabel aktif berisi data contoh Andi dengan ID 0 dan Ricko Ferdian
 (`2611500013@atmaluhur.ac.id`) dengan ID 1. AUTO_INCREMENT berikutnya dimulai
-dari 2. Jika database lokal masih memakai ID lama 1 dan 2, setelah membuat
+dari 2. Database Laragon yang sedang digunakan sudah dimigrasikan: data yang
+sebelumnya memiliki ID 1–4 kini memiliki ID 0–3, dan AUTO_INCREMENT berikutnya
+adalah 4. Untuk instalasi lain yang masih memakai ID berbasis 1, setelah membuat
 cadangan jalankan migrasi ini satu kali melalui phpMyAdmin:
 
 ```sql
@@ -130,8 +132,8 @@ dihapus dari session agar tidak muncul kembali saat halaman di-refresh.
 - **Database ID mulai 0:** dump SQL diperbarui agar data contoh tabel aktif
   memiliki ID 0 dan 1 serta nilai AUTO_INCREMENT berikutnya 2. Database lokal
   yang sudah terimpor sebelumnya perlu diimpor ulang atau dimigrasikan agar
-  nilai primary key-nya ikut berubah. Migrasi runtime belum diuji karena MySQL
-  lokal tidak aktif saat pembaruan.
+  nilai primary key-nya ikut berubah. Database Laragon saat ini sudah diuji
+  berisi ID 0–3 dan AUTO_INCREMENT 4; seluruh data tetap dipertahankan.
 
 ## Cara kerja `bersihkan()`
 
