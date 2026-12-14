@@ -1,9 +1,9 @@
 # Pertemuan 14 — Baseline Pertemuan 13
 
 Folder ini menyalin seluruh berkas aplikasi dan database dari `pertemuan-13`
-sebagai baseline. Implementasi dan konfigurasi database tetap sama dengan
-Pertemuan 13: database `db_pwd_2611500013` dan tabel
-`tbl_kontak_2611500013`.
+sebagai baseline. Database tetap menggunakan `db_pwd_2611500013` dan tabel
+`tbl_kontak_2611500013`; tabel kontak kini memiliki kolom
+`nim VARCHAR(15) NOT NULL` untuk menyimpan NIM.
 
 ## Berkas aplikasi
 
@@ -30,11 +30,11 @@ Pertemuan 13: database `db_pwd_2611500013` dan tabel
 - **Prefill (G):** formulir menggunakan data record yang ditemukan; checkbox
   minat diurai dari string database. Form Edit dapat menyimpan perubahan
   melalui prepared statement dan tetap memakai validasi server.
-- **Validasi duplikasi email:** data baru tidak dapat memakai email yang sudah
-  terdaftar. Saat mengedit, pemeriksaan mengecualikan ID record yang sedang
-  diedit sehingga email yang sama tetap dapat dipertahankan; email milik record
-  lain ditolak. Tabel kontak tidak memiliki kolom NIM, jadi validasi unik
-  diterapkan pada email.
+- **Validasi duplikasi NIM dan email:** data baru tidak dapat memakai NIM atau
+  email yang sudah terdaftar. Saat mengedit, pemeriksaan mengecualikan ID
+  record yang sedang diedit sehingga NIM dan email miliknya sendiri tetap
+  dapat dipertahankan; nilai milik record lain ditolak. NIM disimpan sebagai
+  `VARCHAR(15)` dan wajib diisi.
 - **Pesan dan alur error:** hasil penyimpanan mengikuti pola POST/Redirect/GET.
   Jika validasi gagal, pesan kesalahan dan input formulir dipertahankan, lalu
   pengguna dikembalikan ke record Edit yang sama.
@@ -48,9 +48,22 @@ Pertemuan 13: database `db_pwd_2611500013` dan tabel
 ## Database dan menjalankan aplikasi
 
 `tbl_db_2611500013.sql` berisi database `db_pwd_2611500013` dengan contoh ID
-kontak 0 dan 1. Impor melalui phpMyAdmin untuk menyiapkan database. Database
-Laragon yang sedang digunakan sudah dimigrasikan dan memiliki ID kontak 0–3,
-dengan AUTO_INCREMENT berikutnya 4.
+kontak 0 dan 1 beserta NIM unik. Impor melalui phpMyAdmin untuk menyiapkan
+database.
+
+Untuk tabel kontak lama yang belum memiliki kolom NIM, buat cadangan lalu
+migrasikan dengan langkah berikut. Setelah kolom ditambahkan, edit setiap
+record melalui formulir untuk mengisi NIM sebenarnya yang unik. Setelah semua
+record terisi, jalankan perintah terakhir untuk mewajibkan dan mengindeks NIM:
+
+```sql
+ALTER TABLE tbl_kontak_2611500013 ADD COLUMN nim VARCHAR(15) NULL AFTER id;
+
+-- Isi NIM unik untuk setiap record melalui formulir Edit sebelum melanjutkan.
+ALTER TABLE tbl_kontak_2611500013 MODIFY nim VARCHAR(15) NOT NULL;
+ALTER TABLE tbl_kontak_2611500013
+  ADD UNIQUE KEY uq_kontak_2611500013_nim (nim);
+```
 
 Untuk instalasi lain yang sudah memiliki data dengan ID mulai dari 1, buat
 cadangan lalu jalankan migrasi berikut sekali melalui phpMyAdmin:

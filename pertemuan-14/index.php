@@ -6,27 +6,31 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . "/fungsi.php";
 require_once __DIR__ . "/koneksi.php";
 
-function emailSudahTerdaftar(mysqli $koneksi, string $email, ?int $idKecuali = null): bool
+function identitasKontakSudahTerdaftar(mysqli $koneksi, string $kolom, string $nilai, ?int $idKecuali = null): bool
 {
-	$sqlCekEmail = $idKecuali === null
-		? "SELECT id FROM tbl_kontak_2611500013 WHERE email = ? LIMIT 1"
-		: "SELECT id FROM tbl_kontak_2611500013 WHERE email = ? AND id <> ? LIMIT 1";
-	$stmtCekEmail = mysqli_prepare($koneksi, $sqlCekEmail);
-	if ($stmtCekEmail === false) {
-		throw new RuntimeException("Gagal menyiapkan pemeriksaan email: " . mysqli_error($koneksi));
+	if (!in_array($kolom, ["nim", "email"], true)) {
+		throw new InvalidArgumentException("Kolom identitas tidak valid.");
+	}
+
+	$sqlCekIdentitas = $idKecuali === null
+		? "SELECT id FROM tbl_kontak_2611500013 WHERE {$kolom} = ? LIMIT 1"
+		: "SELECT id FROM tbl_kontak_2611500013 WHERE {$kolom} = ? AND id <> ? LIMIT 1";
+	$stmtCekIdentitas = mysqli_prepare($koneksi, $sqlCekIdentitas);
+	if ($stmtCekIdentitas === false) {
+		throw new RuntimeException("Gagal menyiapkan pemeriksaan identitas: " . mysqli_error($koneksi));
 	}
 
 	try {
 		$parameterTerikat = $idKecuali === null
-			? mysqli_stmt_bind_param($stmtCekEmail, "s", $email)
-			: mysqli_stmt_bind_param($stmtCekEmail, "si", $email, $idKecuali);
-		if (!$parameterTerikat || !mysqli_stmt_execute($stmtCekEmail) || !mysqli_stmt_store_result($stmtCekEmail)) {
-			throw new RuntimeException("Gagal memeriksa email: " . mysqli_stmt_error($stmtCekEmail));
+			? mysqli_stmt_bind_param($stmtCekIdentitas, "s", $nilai)
+			: mysqli_stmt_bind_param($stmtCekIdentitas, "si", $nilai, $idKecuali);
+		if (!$parameterTerikat || !mysqli_stmt_execute($stmtCekIdentitas) || !mysqli_stmt_store_result($stmtCekIdentitas)) {
+			throw new RuntimeException("Gagal memeriksa identitas: " . mysqli_stmt_error($stmtCekIdentitas));
 		}
 
-		return mysqli_stmt_num_rows($stmtCekEmail) > 0;
+		return mysqli_stmt_num_rows($stmtCekIdentitas) > 0;
 	} finally {
-		mysqli_stmt_close($stmtCekEmail);
+		mysqli_stmt_close($stmtCekIdentitas);
 	}
 }
 
@@ -159,6 +163,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 	$isUpdateRequest = ($_POST["action"] ?? "") === "update_contact";
 	$idUpdate = null;
+	$nim = is_string($_POST["nim"] ?? null) ? trim($_POST["nim"]) : "";
 	$nama = is_string($_POST["nama"] ?? null) ? trim($_POST["nama"]) : "";
 	$email = is_string($_POST["email"] ?? null) ? trim($_POST["email"]) : "";
 	$semesterForm = is_string($_POST["semester"] ?? null) ? trim($_POST["semester"]) : "";
@@ -180,6 +185,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	$tanggalValid = DateTime::createFromFormat("!Y-m-d", $tanggal);
 	$minatTersimpan = implode(", ", $minatValid);
 	$oldInput = [
+		"nim" => $nim,
 		"nama" => $nama,
 		"email" => $email,
 		"semester" => $semesterForm,
@@ -215,6 +221,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	if (mb_strlen($nama, "UTF-8") > 50) {
 		$errors[] = "Nama lengkap maksimal 50 karakter.";
 	}
+	if ($nim === "") {
+		$errors[] = "NIM wajib diisi.";
+	} elseif (mb_strlen($nim, "UTF-8") > 15) {
+		$errors[] = "NIM maksimal 15 karakter.";
+	}
 	if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 		$errors[] = "Masukkan alamat email yang valid.";
 	}
@@ -248,17 +259,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		$errors[] = "Pesan maksimal 300 karakter.";
 	}
 
-	if (
-		filter_var($email, FILTER_VALIDATE_EMAIL) !== false &&
-		(!$isUpdateRequest || $idUpdate !== null)
-	) {
-		try {
-			if (emailSudahTerdaftar($koneksi, $email, $isUpdateRequest ? $idUpdate : null)) {
-				$errors[] = "Email sudah digunakan oleh data kontak lain.";
+	if (!$isUpdateRequest || $idUpdate !== null) {
+		foreach ([
+			["nim", $nim, $nim !== "" && mb_strlen($nim, "UTF-8") <= 15],
+			["email", $email, filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 255],
+		] as [$kolom, $nilai, $nilaiValid]) {
+			if (!$nilaiValid) {
+				continue;
 			}
-		} catch (RuntimeException $exception) {
-			error_log("Gagal memeriksa duplikasi email: " . $exception->getMessage());
-			$errors[] = "Email tidak dapat diperiksa saat ini. Silakan coba lagi.";
+
+			try {
+				if (identitasKontakSudahTerdaftar($koneksi, $kolom, $nilai, $isUpdateRequest ? $idUpdate : null)) {
+					$namaKolom = $kolom === "nim" ? "NIM" : "Email";
+					$errors[] = $namaKolom . " sudah digunakan oleh data kontak lain.";
+				}
+			} catch (RuntimeException $exception) {
+				error_log("Gagal memeriksa duplikasi " . $kolom . ": " . $exception->getMessage());
+				$errors[] = "Data " . ($kolom === "nim" ? "NIM" : "email") . " tidak dapat diperiksa saat ini.";
+			}
 		}
 	}
 
@@ -271,21 +289,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		try {
 			if ($isUpdateRequest) {
 				$sqlInsert = "UPDATE tbl_kontak_2611500013
-					SET nama = ?, email = ?, semester = ?, tanggal = ?, jenis_pesan = ?, minat = ?, prodi = ?, pesan = ?
+					SET nim = ?, nama = ?, email = ?, semester = ?, tanggal = ?, jenis_pesan = ?, minat = ?, prodi = ?, pesan = ?
 					WHERE id = ?";
 			} elseif ($dataKontak === []) {
 				if (!mysqli_query($koneksi, "ALTER TABLE tbl_kontak_2611500013 AUTO_INCREMENT = 1")) {
 					throw new RuntimeException("Gagal mengatur ID awal: " . mysqli_error($koneksi));
 				}
 				$sqlInsert = "INSERT INTO tbl_kontak_2611500013
-					(id, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+					(id, nim, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
 				VALUES
-					(0, ?, ?, ?, ?, ?, ?, ?, ?)";
+					(0, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			} else {
 				$sqlInsert = "INSERT INTO tbl_kontak_2611500013
-					(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+					(nim, nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
 				VALUES
-					(?, ?, ?, ?, ?, ?, ?, ?)";
+					(?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			}
 			$stmt = mysqli_prepare($koneksi, $sqlInsert);
 			if ($stmt === false) {
@@ -295,7 +313,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 			$parameterTerikat = $isUpdateRequest
 				? mysqli_stmt_bind_param(
 					$stmt,
-					"ssisssssi",
+					"sssisssssi",
+					$nim,
 					$nama,
 					$email,
 					$semesterValid,
@@ -308,7 +327,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 				)
 				: mysqli_stmt_bind_param(
 					$stmt,
-					"ssisssss",
+					"sssisssss",
+					$nim,
 					$nama,
 					$email,
 					$semesterValid,
@@ -669,6 +689,19 @@ switch ($programStudi) {
 				<?php endif; ?>
 
 				<div class="form-group">
+					<label for="nim">NIM</label><br />
+
+					<input
+						class="input-form"
+						type="text"
+						id="nim"
+						name="nim"
+						maxlength="15"
+						value="<?= bersihkan($nilaiForm["nim"] ?? "") ?>"
+						required />
+				</div>
+
+				<div class="form-group">
 					<label for="nama">Nama Lengkap</label><br />
 
 					<input
@@ -762,6 +795,7 @@ switch ($programStudi) {
 					<thead>
 						<tr>
 							<th scope="col">ID</th>
+							<th scope="col">NIM</th>
 							<th scope="col">Nama</th>
 							<th scope="col">Email</th>
 							<th scope="col">Semester</th>
@@ -775,12 +809,13 @@ switch ($programStudi) {
 					<tbody>
 						<?php if ($dataKontak === []): ?>
 							<tr>
-								<td colspan="9">Belum ada data yang disubmit.</td>
+								<td colspan="10">Belum ada data yang disubmit.</td>
 							</tr>
 						<?php else: ?>
 							<?php foreach ($dataKontak as $barisKontak): ?>
 								<tr>
 									<td><?= bersihkan($barisKontak["id"]) ?><p><a href="index.php?id=<?= bersihkan($barisKontak["id"]); ?>#contact">Edit</a></p></td>
+									<td><?= bersihkan($barisKontak["nim"]) ?></td>
 									<td><?= bersihkan($barisKontak["nama"]) ?></td>
 									<td><?= bersihkan($barisKontak["email"]) ?></td>
 									<td><?= bersihkan($barisKontak["semester"]) ?></td>

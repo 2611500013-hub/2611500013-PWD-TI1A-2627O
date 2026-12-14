@@ -29,6 +29,7 @@ contactForms.forEach((contactForm) => {
     // Mencegah pengiriman otomatis sebelum seluruh validasi selesai.
     event.preventDefault();
 
+    const nimInput = ambilInput("nim");
     const namaInput = ambilInput("nama");
     const emailInput = ambilInput("email");
     const semesterInput = ambilInput("semester");
@@ -42,6 +43,7 @@ contactForms.forEach((contactForm) => {
       'input[name="minat[]"]:checked',
     );
 
+    const nim = nimInput.value.trim();
     const nama = namaInput.value.trim();
     const email = emailInput.value.trim();
     const semester = Number(semesterInput.value);
@@ -59,6 +61,11 @@ contactForms.forEach((contactForm) => {
     if (formFeedback) {
       formFeedback.textContent = "";
       formFeedback.className = "form-feedback";
+    }
+
+    if (nim.length === 0 || nim.length > 15) {
+      tampilkanKesalahan("NIM wajib diisi dan maksimal 15 karakter.");
+      return;
     }
 
     if (nama.length < 3 || nama.length > 50) {
