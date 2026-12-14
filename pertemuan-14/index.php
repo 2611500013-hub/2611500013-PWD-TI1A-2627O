@@ -819,7 +819,7 @@ switch ($programStudi) {
 						<?php else: ?>
 							<?php foreach ($dataKontak as $barisKontak): ?>
 								<tr>
-									<td><?= bersihkan($barisKontak["id"]) ?><p><a href="index.php?id=<?= bersihkan($barisKontak["id"]); ?>#contact">Edit</a></p></td>
+									<td><?= bersihkan($barisKontak["id"]) ?><p><a class="contact-button" href="index.php?id=<?= bersihkan($barisKontak["id"]); ?>#contact">Edit</a></p></td>
 									<td><?= bersihkan($barisKontak["nim"]) ?></td>
 									<td><?= bersihkan($barisKontak["nama"]) ?></td>
 									<td><?= bersihkan($barisKontak["email"]) ?></td>
