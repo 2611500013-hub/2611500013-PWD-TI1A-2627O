@@ -63,8 +63,8 @@ contactForms.forEach((contactForm) => {
       formFeedback.className = "form-feedback";
     }
 
-    if (!/^[0-9]{15}$/.test(nim)) {
-      tampilkanKesalahan("NIM wajib berupa tepat 15 digit angka.");
+    if (!/^[0-9]{1,15}$/.test(nim)) {
+      tampilkanKesalahan("NIM wajib diisi dengan angka, maksimal 15 digit.");
       return;
     }
 
