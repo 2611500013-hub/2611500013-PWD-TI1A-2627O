@@ -783,7 +783,7 @@ switch ($programStudi) {
 
 				<?php if ($modeEdit): ?>
 					<button type="submit">Simpan Perubahan</button>
-					<a href="index.php#contact">Batal</a>
+					<a class="contact-button" href="index.php#contact">Batal</a>
 				<?php else: ?>
 					<button type="submit">Kirim</button>
 					<button type="reset">Batal</button>
