@@ -34,7 +34,7 @@ sebagai baseline. Database tetap menggunakan `db_pwd_2611500013` dan tabel
   email yang sudah terdaftar. Saat mengedit, pemeriksaan mengecualikan ID
   record yang sedang diedit sehingga NIM dan email miliknya sendiri tetap
   dapat dipertahankan; nilai milik record lain ditolak. NIM disimpan sebagai
-  `VARCHAR(15)` dan wajib diisi.
+  `VARCHAR(15)`, wajib diisi, dan hanya menerima angka sebanyak 1–15 digit.
 - **Pesan dan alur error:** hasil penyimpanan mengikuti pola POST/Redirect/GET.
   Jika validasi gagal, pesan kesalahan dan input formulir dipertahankan, lalu
   pengguna dikembalikan ke record Edit yang sama.
