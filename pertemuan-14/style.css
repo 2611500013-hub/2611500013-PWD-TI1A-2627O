@@ -587,6 +587,14 @@ footer p {
   grid-column: 1 / -1;
 }
 
+#contact .form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 #contact .form-group > p {
   margin: 0 0 10px;
   color: #1f2937;

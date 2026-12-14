@@ -20,6 +20,12 @@ const contactForms = document.querySelectorAll(
   'form[data-validation="contact"]',
 );
 
+document.querySelectorAll("[data-cancel-edit]").forEach((cancelButton) => {
+  cancelButton.addEventListener("click", () => {
+    window.location.assign("index.php#contact");
+  });
+});
+
 contactForms.forEach((contactForm) => {
   const formFeedback = contactForm.querySelector("[data-form-feedback]");
 

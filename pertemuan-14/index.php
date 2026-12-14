@@ -782,8 +782,10 @@ switch ($programStudi) {
 				</div>
 
 				<?php if ($modeEdit): ?>
-					<button type="submit">Simpan Perubahan</button>
-					<a class="contact-button" href="index.php#contact">Batal</a>
+					<div class="form-actions">
+						<button type="submit">Simpan Perubahan</button>
+						<button type="button" data-cancel-edit>Batal</button>
+					</div>
 				<?php else: ?>
 					<button type="submit">Kirim</button>
 					<button type="reset">Batal</button>
