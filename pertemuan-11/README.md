@@ -9,6 +9,8 @@ dilengkapi dengan koneksi serta operasi baca data menggunakan mysqli.
 - Menyalin artefak Pertemuan 10 sebagai baseline Pertemuan 11.
 - Menghubungkan halaman utama ke database menggunakan mysqli.
 - Mengambil seluruh data dari `tbl_db_2611500013` ke larik `$dataKontak`.
+- Menampilkan seluruh data kontak yang tersimpan di bawah formulir, diurutkan
+  berdasarkan waktu submit dan diberi nomor tampilan mulai dari 0.
 - Menonaktifkan `session_start()` untuk latihan ini.
 
 ## Artefak dari Pertemuan 10

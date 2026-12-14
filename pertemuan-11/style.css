@@ -671,6 +671,40 @@ footer p {
   border-bottom: 0;
 }
 
+#contact .submission-table-wrapper {
+  margin-top: 24px;
+  overflow-x: auto;
+}
+
+#contact .submission-table-wrapper h3 {
+  margin: 0 0 12px;
+  color: #123b68;
+}
+
+#contact .submission-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+}
+
+#contact .submission-table th,
+#contact .submission-table td {
+  padding: 10px 12px;
+  border: 1px solid #d5e0ea;
+  text-align: left;
+  vertical-align: top;
+}
+
+#contact .submission-table th {
+  background-color: #eaf1f7;
+  color: #123b68;
+  white-space: nowrap;
+}
+
+#contact .submission-table td {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
   #contact form {
     grid-template-columns: minmax(0, 1fr);

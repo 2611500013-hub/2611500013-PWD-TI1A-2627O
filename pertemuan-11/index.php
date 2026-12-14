@@ -2,7 +2,7 @@
 require_once __DIR__ . "/fungsi.php";
 require_once __DIR__ . "/koneksi.php";
 
-$sql = "SELECT * FROM tbl_db_2611500013";
+$sql = "SELECT * FROM tbl_db_2611500013 ORDER BY id ASC";
 $hasil = mysqli_query($koneksi, $sql);
 if (!$hasil) {
 	die("Gagal mengambil data kontak: " . mysqli_error($koneksi));
@@ -558,6 +558,47 @@ switch ($programStudi) {
 					<p><strong>Pesan:</strong> <?= nl2br(bersihkan($_SESSION["data_kontak"]["pesan"] ?? "")) ?></p>
 				</article>
 			<?php endif; ?>
+
+			<div class="submission-table-wrapper">
+				<h3>Data Kontak yang Tersimpan</h3>
+				<table class="submission-table">
+					<thead>
+						<tr>
+							<th scope="col">ID</th>
+							<th scope="col">Nama</th>
+							<th scope="col">Email</th>
+							<th scope="col">Semester</th>
+							<th scope="col">Tanggal</th>
+							<th scope="col">Jenis Pesan</th>
+							<th scope="col">Minat</th>
+							<th scope="col">Prodi</th>
+							<th scope="col">Pesan</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if ($dataKontak === []): ?>
+							<tr>
+								<td colspan="9">Belum ada data yang disubmit.</td>
+							</tr>
+						<?php else: ?>
+							<?php $nomorKontak = 0; ?>
+							<?php foreach ($dataKontak as $barisKontak): ?>
+								<tr>
+									<td><?= $nomorKontak++ ?></td>
+									<td><?= bersihkan($barisKontak["nama"]) ?></td>
+									<td><?= bersihkan($barisKontak["email"]) ?></td>
+									<td><?= bersihkan($barisKontak["semester"]) ?></td>
+									<td><?= bersihkan($barisKontak["tanggal"]) ?></td>
+									<td><?= bersihkan($barisKontak["jenis_pesan"]) ?></td>
+									<td><?= bersihkan($barisKontak["minat"]) ?></td>
+									<td><?= bersihkan($barisKontak["prodi"]) ?></td>
+									<td><?= bersihkan($barisKontak["pesan"]) ?></td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</tbody>
+				</table>
+			</div>
 		</section>
 	</main>
 
