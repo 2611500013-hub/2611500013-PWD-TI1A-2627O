@@ -696,6 +696,7 @@ switch ($programStudi) {
 						type="text"
 						id="nim"
 						name="nim"
+						placeholder="Silahkan masukan NIM mahasiswa"
 						maxlength="15"
 						value="<?= bersihkan($nilaiForm["nim"] ?? "") ?>"
 						required />
