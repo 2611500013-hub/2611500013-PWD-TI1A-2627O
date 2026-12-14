@@ -34,7 +34,7 @@ sebagai baseline. Database tetap menggunakan `db_pwd_2611500013` dan tabel
   email yang sudah terdaftar. Saat mengedit, pemeriksaan mengecualikan ID
   record yang sedang diedit sehingga NIM dan email miliknya sendiri tetap
   dapat dipertahankan; nilai milik record lain ditolak. NIM disimpan sebagai
-  `VARCHAR(15)`, wajib diisi, dan hanya menerima angka sebanyak 1–15 digit.
+  `VARCHAR(15)`, wajib diisi tepat 15 digit angka.
 - **Pesan dan alur error:** hasil penyimpanan mengikuti pola POST/Redirect/GET.
   Jika validasi gagal, pesan kesalahan dan input formulir dipertahankan, lalu
   pengguna dikembalikan ke record Edit yang sama.
@@ -48,13 +48,14 @@ sebagai baseline. Database tetap menggunakan `db_pwd_2611500013` dan tabel
 ## Database dan menjalankan aplikasi
 
 `tbl_db_2611500013.sql` berisi database `db_pwd_2611500013` dengan contoh ID
-kontak 0 dan 1 beserta NIM unik. Impor melalui phpMyAdmin untuk menyiapkan
-database.
+kontak 0 dan 1 beserta NIM unik 15 digit. Impor melalui phpMyAdmin untuk
+menyiapkan database.
 
 Untuk tabel kontak lama yang belum memiliki kolom NIM, buat cadangan lalu
 migrasikan dengan langkah berikut. Setelah kolom ditambahkan, edit setiap
-record melalui formulir untuk mengisi NIM sebenarnya yang unik. Setelah semua
-record terisi, jalankan perintah terakhir untuk mewajibkan dan mengindeks NIM:
+record melalui formulir untuk mengisi NIM sebenarnya yang unik dan tepat 15
+digit. Setelah semua record terisi, jalankan perintah terakhir untuk
+mewajibkan dan mengindeks NIM:
 
 ```sql
 ALTER TABLE tbl_kontak_2611500013 ADD COLUMN nim VARCHAR(15) NULL AFTER id;

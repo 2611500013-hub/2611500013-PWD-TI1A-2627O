@@ -83,7 +83,7 @@ CREATE TABLE `tbl_kontak_2611500013` (
 
 LOCK TABLES `tbl_kontak_2611500013` WRITE;
 /*!40000 ALTER TABLE `tbl_kontak_2611500013` DISABLE KEYS */;
-INSERT INTO `tbl_kontak_2611500013` VALUES (0,'2611500001','Andi','andi@example.com',2,'2026-11-15','pertanyaan','HTML, CSS','TI','Saya ingin belajar pemrograman web.'),(1,'2611500013','Ricko Ferdian','2611500013@atmaluhur.ac.id',3,'2026-12-20','pertanyaan','HTML, CSS','SI','Pengujian valid Pertemuan 12');
+INSERT INTO `tbl_kontak_2611500013` VALUES (0,'000002611500001','Andi','andi@example.com',2,'2026-11-15','pertanyaan','HTML, CSS','TI','Saya ingin belajar pemrograman web.'),(1,'000002611500013','Ricko Ferdian','2611500013@atmaluhur.ac.id',3,'2026-12-20','pertanyaan','HTML, CSS','SI','Pengujian valid Pertemuan 12');
 /*!40000 ALTER TABLE `tbl_kontak_2611500013` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

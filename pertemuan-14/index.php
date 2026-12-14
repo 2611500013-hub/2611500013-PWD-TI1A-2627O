@@ -221,12 +221,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 	if (mb_strlen($nama, "UTF-8") > 50) {
 		$errors[] = "Nama lengkap maksimal 50 karakter.";
 	}
-	if ($nim === "") {
-		$errors[] = "NIM wajib diisi.";
-	} elseif (!preg_match("/\A[0-9]+\z/", $nim)) {
-		$errors[] = "NIM hanya boleh berisi angka.";
-	} elseif (mb_strlen($nim, "UTF-8") > 15) {
-		$errors[] = "NIM maksimal 15 digit.";
+	if (!preg_match("/\A[0-9]{15}\z/", $nim)) {
+		$errors[] = "NIM wajib berupa tepat 15 digit angka.";
 	}
 	if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 		$errors[] = "Masukkan alamat email yang valid.";
@@ -263,7 +259,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 	if (!$isUpdateRequest || $idUpdate !== null) {
 		foreach ([
-			["nim", $nim, preg_match("/\A[0-9]{1,15}\z/", $nim) === 1],
+			["nim", $nim, preg_match("/\A[0-9]{15}\z/", $nim) === 1],
 			["email", $email, filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 255],
 		] as [$kolom, $nilai, $nilaiValid]) {
 			if (!$nilaiValid) {
@@ -700,7 +696,8 @@ switch ($programStudi) {
 						name="nim"
 						placeholder="Silahkan masukan NIM mahasiswa"
 						inputmode="numeric"
-						pattern="[0-9]{1,15}"
+						pattern="[0-9]{15}"
+						minlength="15"
 						maxlength="15"
 						value="<?= bersihkan($nilaiForm["nim"] ?? "") ?>"
 						required />
