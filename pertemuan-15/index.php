@@ -100,6 +100,16 @@ if (isset($_GET["id"])) {
 
 // P7: Memproses data formulir dan menyimpannya ke dalam session.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+	if (($_POST["action"] ?? "") === "edit_rencana") {
+		if (isset($_SESSION["data_kegiatan"]) && is_array($_SESSION["data_kegiatan"])) {
+			$_SESSION["edit_kegiatan"] = $_SESSION["data_kegiatan"];
+		}
+		unset($_SESSION["sukses_hapus_kegiatan"]);
+
+		header("Location: index.php#rencana-kegiatan");
+		exit;
+	}
+
 	if (($_POST["action"] ?? "") === "submit_rencana") {
 		$nimMahasiswa = trim((string) ($_POST["nim_mahasiswa"] ?? ""));
 		$namaKegiatan = trim((string) ($_POST["nama_kegiatan"] ?? ""));
@@ -156,6 +166,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		];
 		$_SESSION["sukses_kegiatan"] = true;
 		unset($_SESSION["error_kegiatan"]);
+		unset($_SESSION["edit_kegiatan"]);
 
 		header("Location: index.php#hasilKegiatan");
 		exit;
@@ -630,25 +641,30 @@ switch ($programStudi) {
 
 				<form id="formKegiatan" action="index.php#rencana-kegiatan" method="post">
 					<input type="hidden" name="action" value="submit_rencana">
+					<?php
+					$kegiatanForm = is_array($_SESSION["edit_kegiatan"] ?? null)
+						? $_SESSION["edit_kegiatan"]
+						: [];
+					?>
 
 					<div class="form-group">
 						<label for="nim_mahasiswa">NIM Pengusul</label>
-						<input type="text" id="nim_mahasiswa" name="nim_mahasiswa" class="input-form" placeholder="Contoh: 2611500013" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+						<input type="text" id="nim_mahasiswa" name="nim_mahasiswa" class="input-form" placeholder="Contoh: 2611500013" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="<?= bersihkan($kegiatanForm["nim_mahasiswa"] ?? "") ?>" required>
 					</div>
 
 					<div class="form-group">
 						<label for="nama_kegiatan">Nama Kegiatan</label>
-						<input type="text" id="nama_kegiatan" name="nama_kegiatan" class="input-form" required>
+						<input type="text" id="nama_kegiatan" name="nama_kegiatan" class="input-form" value="<?= bersihkan($kegiatanForm["nama"] ?? "") ?>" required>
 					</div>
 
 					<div class="form-group">
 						<label for="kategori_kegiatan">Kategori Kegiatan</label>
 						<select id="kategori_kegiatan" name="kategori_kegiatan" class="input-form" required>
 							<option value="">-- Pilih Kategori --</option>
-							<option value="Akademik">Akademik (Seminar/Workshop)</option>
-							<option value="Non-Akademik">Non-Akademik (Olahraga/Seni)</option>
-							<option value="Organisasi">Organisasi (Rapat/LDKM)</option>
-							<option value="Pemahaman Tentang Teknik Informatika">Pemahaman Tentang Teknik Informatika</option>
+							<option value="Akademik" <?= ($kegiatanForm["kategori"] ?? "") === "Akademik" ? "selected" : "" ?>>Akademik (Seminar/Workshop)</option>
+							<option value="Non-Akademik" <?= ($kegiatanForm["kategori"] ?? "") === "Non-Akademik" ? "selected" : "" ?>>Non-Akademik (Olahraga/Seni)</option>
+							<option value="Organisasi" <?= ($kegiatanForm["kategori"] ?? "") === "Organisasi" ? "selected" : "" ?>>Organisasi (Rapat/LDKM)</option>
+							<option value="Pemahaman Tentang Teknik Informatika" <?= ($kegiatanForm["kategori"] ?? "") === "Pemahaman Tentang Teknik Informatika" ? "selected" : "" ?>>Pemahaman Tentang Teknik Informatika</option>
 						</select>
 					</div>
 
@@ -656,9 +672,9 @@ switch ($programStudi) {
 						<label for="dosen_pembimbing">Dosen Penanggung Jawab / Pembimbing</label>
 						<select id="dosen_pembimbing" name="dosen_pembimbing" class="input-form" required>
 							<option value="">-- Pilih Dosen --</option>
-							<option value="Yohanes Setiawan, M.Kom.">Yohanes Setiawan, M.Kom.</option>
-							<option value="Chandra Kirana, M.Kom.">Chandra Kirana, M.Kom.</option>
-							<option value="Dr. Ellya Helmud, M.Kom.">Dr. Ellya Helmud, M.Kom.</option>
+							<option value="Yohanes Setiawan, M.Kom." <?= ($kegiatanForm["dosen_pembimbing"] ?? "") === "Yohanes Setiawan, M.Kom." ? "selected" : "" ?>>Yohanes Setiawan, M.Kom.</option>
+							<option value="Chandra Kirana, M.Kom." <?= ($kegiatanForm["dosen_pembimbing"] ?? "") === "Chandra Kirana, M.Kom." ? "selected" : "" ?>>Chandra Kirana, M.Kom.</option>
+							<option value="Dr. Ellya Helmud, M.Kom." <?= ($kegiatanForm["dosen_pembimbing"] ?? "") === "Dr. Ellya Helmud, M.Kom." ? "selected" : "" ?>>Dr. Ellya Helmud, M.Kom.</option>
 						</select>
 					</div>
 
@@ -666,25 +682,25 @@ switch ($programStudi) {
 						<label for="target_peserta">Target Peserta</label>
 						<select id="target_peserta" name="target_peserta" class="input-form" required>
 							<option value="">-- Pilih Target --</option>
-							<option value="Internal Kelas TI1A">Internal Kelas TI1A</option>
-							<option value="Mahasiswa Fakultas TI">Mahasiswa Fakultas TI</option>
-							<option value="Umum / Luar Kampus">Umum / Luar Kampus</option>
+							<option value="Internal Kelas TI1A" <?= ($kegiatanForm["target_peserta"] ?? "") === "Internal Kelas TI1A" ? "selected" : "" ?>>Internal Kelas TI1A</option>
+							<option value="Mahasiswa Fakultas TI" <?= ($kegiatanForm["target_peserta"] ?? "") === "Mahasiswa Fakultas TI" ? "selected" : "" ?>>Mahasiswa Fakultas TI</option>
+							<option value="Umum / Luar Kampus" <?= ($kegiatanForm["target_peserta"] ?? "") === "Umum / Luar Kampus" ? "selected" : "" ?>>Umum / Luar Kampus</option>
 						</select>
 					</div>
 
 					<div class="form-group">
 						<label for="tanggal_pelaksanaan">Tanggal Pelaksanaan</label>
-						<input type="date" id="tanggal_pelaksanaan" name="tanggal_pelaksanaan" class="input-form" required>
+						<input type="date" id="tanggal_pelaksanaan" name="tanggal_pelaksanaan" class="input-form" value="<?= bersihkan($kegiatanForm["tanggal"] ?? "") ?>" required>
 					</div>
 
 					<div class="form-group">
 						<label for="lokasi_kegiatan">Lokasi Kegiatan</label>
-						<input type="text" id="lokasi_kegiatan" name="lokasi_kegiatan" class="input-form" required>
+						<input type="text" id="lokasi_kegiatan" name="lokasi_kegiatan" class="input-form" value="<?= bersihkan($kegiatanForm["lokasi"] ?? "") ?>" required>
 					</div>
 
 					<div class="form-group">
 						<label for="deskripsi_kegiatan">Deskripsi Kegiatan</label>
-						<textarea id="deskripsi_kegiatan" name="deskripsi_kegiatan" class="input-form" rows="4" required></textarea>
+						<textarea id="deskripsi_kegiatan" name="deskripsi_kegiatan" class="input-form" rows="4" required><?= bersihkan($kegiatanForm["deskripsi"] ?? "") ?></textarea>
 					</div>
 
 					<button type="submit">Kirim</button>
@@ -698,14 +714,7 @@ switch ($programStudi) {
 								<p class="kegiatan-card-eyebrow">Rencana tersimpan</p>
 								<h3>Kegiatan Berhasil Direncanakan!</h3>
 							</div>
-							<div class="kegiatan-card-actions">
-								<span class="kegiatan-status-badge">Terjadwal</span>
-								<form action="index.php" method="post"
-									onsubmit="return confirm('Apakah Anda yakin ingin menghapus rencana kegiatan ini?');">
-									<input type="hidden" name="action" value="hapus_rencana">
-									<button class="kegiatan-delete-button" type="submit">Delete</button>
-								</form>
-							</div>
+							<span class="kegiatan-status-badge">Terjadwal</span>
 						</div>
 						<dl class="kegiatan-data-grid">
 							<div class="kegiatan-data-item">
@@ -741,6 +750,17 @@ switch ($programStudi) {
 								<dd><?= nl2br(bersihkan($_SESSION["data_kegiatan"]["deskripsi"])) ?></dd>
 							</div>
 						</dl>
+						<div class="kegiatan-data-actions">
+							<form action="index.php" method="post">
+								<input type="hidden" name="action" value="edit_rencana">
+								<button class="kegiatan-edit-button" type="submit">Edit</button>
+							</form>
+							<form action="index.php" method="post"
+								onsubmit="return confirm('Apakah Anda yakin ingin menghapus rencana kegiatan ini?');">
+								<input type="hidden" name="action" value="hapus_rencana">
+								<button class="kegiatan-delete-button" type="submit">Delete</button>
+							</form>
+						</div>
 					</article>
 				<?php endif; ?>
 			</div>

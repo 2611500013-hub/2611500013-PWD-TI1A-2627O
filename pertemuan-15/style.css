@@ -268,18 +268,20 @@ section {
   font-weight: bold;
 }
 
-.kegiatan-card-actions {
-  display: flex;
+.kegiatan-data-actions {
+  display: grid;
+  grid-template-columns: 72px 72px;
+  justify-content: center;
   align-items: center;
-  justify-content: flex-end;
   gap: 10px;
-  flex: 0 0 auto;
+  padding: 0 24px 22px;
 }
 
-.kegiatan-card-actions form {
+.kegiatan-data-actions form {
   margin: 0;
 }
 
+.kegiatan-edit-button,
 .kegiatan-delete-button {
   display: inline-flex;
   align-items: center;
@@ -300,12 +302,23 @@ section {
   transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
+.kegiatan-edit-button {
+  background-color: #f59e0b;
+}
+
+.kegiatan-edit-button:hover {
+  background-color: #d97706;
+  box-shadow: 0 4px 8px rgba(217, 119, 6, 0.22);
+  transform: translateY(-1px);
+}
+
 .kegiatan-delete-button:hover {
   background-color: #b91c1c;
   box-shadow: 0 4px 8px rgba(185, 28, 28, 0.28);
   transform: translateY(-1px);
 }
 
+.kegiatan-edit-button:focus-visible,
 .kegiatan-delete-button:focus-visible {
   outline: 3px solid rgba(255, 255, 255, 0.55);
   outline-offset: 2px;
@@ -508,10 +521,6 @@ footer p {
     padding: 20px 18px;
   }
 
-  .kegiatan-card-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
 
   .kegiatan-data-grid {
     padding: 10px 12px 16px;

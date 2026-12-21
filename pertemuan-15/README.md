@@ -51,6 +51,9 @@ sebagai baseline. Database tetap menggunakan `db_pwd_2611500013` dan tabel
 - Informasi rencana kegiatan juga dapat dihapus dari kartu hasil melalui tombol
   `Delete`; penghapusan membersihkan data kegiatan dari session dan menampilkan
   pesan konfirmasi.
+- Tombol `Edit` dan `Delete` ditempatkan di bawah daftar informasi rencana
+  kegiatan. Tombol `Edit` mengisi kembali formulir dari data session agar
+  rencana dapat diperbarui.
 - Kartu hasil Rencana Kegiatan Mahasiswa diletakkan kembali di dalam bagian
   Rencana Kegiatan, bukan di bawah tabel kontak.
 
