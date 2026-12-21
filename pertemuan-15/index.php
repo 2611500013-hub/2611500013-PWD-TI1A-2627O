@@ -870,18 +870,28 @@ switch ($programStudi) {
 							<th scope="col">Minat</th>
 							<th scope="col">Prodi</th>
 							<th scope="col">Pesan</th>
+							<th scope="col">Aksi</th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php if ($dataKontak === []): ?>
 							<tr>
-								<td colspan="10">Belum ada data yang disubmit.</td>
+								<td colspan="11">Belum ada data yang disubmit.</td>
 							</tr>
 						<?php else: ?>
 							<?php foreach ($dataKontak as $barisKontak): ?>
 								<tr>
+									<td><?= bersihkan($barisKontak["id"]) ?></td>
+									<td><?= bersihkan($barisKontak["nim"]) ?></td>
+									<td><?= bersihkan($barisKontak["nama"]) ?></td>
+									<td><?= bersihkan($barisKontak["email"]) ?></td>
+									<td><?= bersihkan($barisKontak["semester"]) ?></td>
+									<td><?= bersihkan($barisKontak["tanggal"]) ?></td>
+									<td><?= bersihkan($barisKontak["jenis_pesan"]) ?></td>
+									<td><?= bersihkan($barisKontak["minat"]) ?></td>
+									<td><?= bersihkan($barisKontak["prodi"]) ?></td>
+									<td><?= bersihkan($barisKontak["pesan"]) ?></td>
 									<td>
-										<?= bersihkan($barisKontak["id"]) ?>
 										<div class="aksi-data">
 											<a class="btn-edit" href="index.php?id=<?= bersihkan($barisKontak["id"]); ?>#contact">Edit</a>
 											<form action="index.php" method="post"
@@ -892,15 +902,6 @@ switch ($programStudi) {
 											</form>
 										</div>
 									</td>
-									<td><?= bersihkan($barisKontak["nim"]) ?></td>
-									<td><?= bersihkan($barisKontak["nama"]) ?></td>
-									<td><?= bersihkan($barisKontak["email"]) ?></td>
-									<td><?= bersihkan($barisKontak["semester"]) ?></td>
-									<td><?= bersihkan($barisKontak["tanggal"]) ?></td>
-									<td><?= bersihkan($barisKontak["jenis_pesan"]) ?></td>
-									<td><?= bersihkan($barisKontak["minat"]) ?></td>
-									<td><?= bersihkan($barisKontak["prodi"]) ?></td>
-									<td><?= bersihkan($barisKontak["pesan"]) ?></td>
 								</tr>
 							<?php endforeach; ?>
 						<?php endif; ?>

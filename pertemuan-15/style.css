@@ -745,8 +745,11 @@ footer p {
 .aksi-data {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
   gap: 10px;
-  margin-top: 8px;
+  margin: 0;
+  min-width: 154px;
 }
 
 .aksi-data form {
@@ -761,11 +764,12 @@ footer p {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  min-width: 72px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
   margin: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   color: #ffffff;
   font-family: Arial, sans-serif;
   font-size: 14px;
@@ -773,6 +777,8 @@ footer p {
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 #contact .aksi-data .btn-edit {
@@ -781,6 +787,8 @@ footer p {
 
 #contact .aksi-data .btn-edit:hover {
   background-color: #d97706;
+  box-shadow: 0 4px 8px rgba(217, 119, 6, 0.22);
+  transform: translateY(-1px);
 }
 
 #contact .aksi-data .btn-delete {
@@ -789,6 +797,14 @@ footer p {
 
 #contact .aksi-data .btn-delete:hover {
   background-color: #b91c1c;
+  box-shadow: 0 4px 8px rgba(185, 28, 28, 0.22);
+  transform: translateY(-1px);
+}
+
+#contact .aksi-data .btn-edit:focus-visible,
+#contact .aksi-data .btn-delete:focus-visible {
+  outline: 3px solid rgba(29, 95, 145, 0.35);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
