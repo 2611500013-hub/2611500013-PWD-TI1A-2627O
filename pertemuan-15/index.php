@@ -161,6 +161,65 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		exit;
 	}
 
+	// P15: membatasi aksi formulir kontak agar hanya tambah, update, atau hapus.
+	$aksiForm = is_string($_POST["aksi"] ?? null)
+		? trim($_POST["aksi"])
+		: (is_string($_POST["action"] ?? null) ? trim($_POST["action"]) : "");
+
+	if ($aksiForm === "update_contact") {
+		$aksiForm = "update";
+	} elseif ($aksiForm === "") {
+		$aksiForm = "tambah";
+	}
+
+	if (!in_array($aksiForm, ["tambah", "update", "hapus"], true)) {
+		$_SESSION["form_errors"] = ["Aksi formulir tidak valid."];
+		unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+		header("Location: index.php#contact");
+		exit;
+	}
+
+	// P15: Memvalidasi primary key sebelum proses DELETE.
+	if ($aksiForm === "hapus") {
+		$idInput = is_string($_POST["id"] ?? null) ? trim($_POST["id"]) : "";
+		$idHapus = filter_var($idInput, FILTER_VALIDATE_INT, [
+			"options" => ["min_range" => 0],
+		]);
+
+		if ($idHapus === false) {
+			$_SESSION["form_errors"] = ["ID data tidak valid. Penghapusan tidak dapat dilakukan."];
+			unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+		} else {
+			$sqlDelete = "DELETE FROM tbl_kontak_2611500013 WHERE id = ?";
+			$stmtDelete = mysqli_prepare($koneksi, $sqlDelete);
+
+			if ($stmtDelete === false) {
+				$_SESSION["form_errors"] = ["Kueri DELETE gagal disiapkan."];
+				unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+			} else {
+				mysqli_stmt_bind_param($stmtDelete, "i", $idHapus);
+
+				if (mysqli_stmt_execute($stmtDelete)) {
+					if (mysqli_stmt_affected_rows($stmtDelete) === 1) {
+						$_SESSION["status_validasi"] = "Data berhasil dihapus.";
+						unset($_SESSION["form_errors"], $_SESSION["old_input"]);
+					} else {
+						$_SESSION["form_errors"] = ["Data tidak ditemukan atau tidak ada data yang dihapus."];
+						unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+					}
+				} else {
+					$_SESSION["form_errors"] = ["Penghapusan data gagal dijalankan."];
+					unset($_SESSION["status_validasi"], $_SESSION["old_input"]);
+				}
+				mysqli_stmt_close($stmtDelete);
+			}
+		}
+
+		// P15: Pola PRG (Post-Redirect-Get).
+		header("Location: index.php#contact");
+		exit;
+	}
+
 	$isUpdateRequest = ($_POST["action"] ?? "") === "update_contact";
 	$idUpdate = null;
 	$nim = is_string($_POST["nim"] ?? null) ? trim($_POST["nim"]) : "";
@@ -821,7 +880,18 @@ switch ($programStudi) {
 						<?php else: ?>
 							<?php foreach ($dataKontak as $barisKontak): ?>
 								<tr>
-									<td><?= bersihkan($barisKontak["id"]) ?><p><a class="contact-button" href="index.php?id=<?= bersihkan($barisKontak["id"]); ?>#contact">Edit</a></p></td>
+									<td>
+										<?= bersihkan($barisKontak["id"]) ?>
+										<div class="aksi-data">
+											<a class="btn-edit" href="index.php?id=<?= bersihkan($barisKontak["id"]); ?>#contact">Edit</a>
+											<form action="index.php" method="post"
+												onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');">
+												<input type="hidden" name="aksi" value="hapus" />
+												<input type="hidden" name="id" value="<?= bersihkan($barisKontak["id"]); ?>" />
+												<button class="btn-delete" type="submit">Delete</button>
+											</form>
+										</div>
+									</td>
 									<td><?= bersihkan($barisKontak["nim"]) ?></td>
 									<td><?= bersihkan($barisKontak["nama"]) ?></td>
 									<td><?= bersihkan($barisKontak["email"]) ?></td>

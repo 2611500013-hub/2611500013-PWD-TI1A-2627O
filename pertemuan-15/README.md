@@ -44,6 +44,10 @@ sebagai baseline. Database tetap menggunakan `db_pwd_2611500013` dan tabel
   key sebenarnya. Jika tabel kosong, INSERT pertama menyimpan ID 0;
   `NO_AUTO_VALUE_ON_ZERO` mencegah MySQL mengubahnya menjadi ID otomatis.
   INSERT berikutnya memakai AUTO_INCREMENT dan dimulai dari 1.
+- **Fitur hapus P15:** setiap baris tabel memiliki tombol `Delete` yang meminta
+  konfirmasi, mengirim aksi `hapus` bersama ID, lalu menjalankan
+  `DELETE FROM tbl_kontak_2611500013 WHERE id = ?` dengan prepared statement.
+  Penghapusan mengikuti pola POST/Redirect/GET dan mendukung ID 0.
 - Kartu hasil Rencana Kegiatan Mahasiswa diletakkan kembali di dalam bagian
   Rencana Kegiatan, bukan di bawah tabel kontak.
 
