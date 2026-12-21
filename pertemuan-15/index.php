@@ -161,6 +161,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 		exit;
 	}
 
+	if (($_POST["action"] ?? "") === "hapus_rencana") {
+		unset($_SESSION["data_kegiatan"], $_SESSION["sukses_kegiatan"]);
+		$_SESSION["sukses_hapus_kegiatan"] = "Informasi rencana kegiatan berhasil dihapus.";
+		unset($_SESSION["error_kegiatan"]);
+
+		header("Location: index.php#rencana-kegiatan");
+		exit;
+	}
+
 	// P15: membatasi aksi formulir kontak agar hanya tambah, update, atau hapus.
 	$aksiForm = is_string($_POST["aksi"] ?? null)
 		? trim($_POST["aksi"])
@@ -612,6 +621,13 @@ switch ($programStudi) {
 					<?php unset($_SESSION["error_kegiatan"]); ?>
 				<?php endif; ?>
 
+				<?php if (isset($_SESSION["sukses_hapus_kegiatan"])): ?>
+					<div class="kegiatan-alert kegiatan-alert-success" role="status">
+						<?= bersihkan($_SESSION["sukses_hapus_kegiatan"]) ?>
+					</div>
+					<?php unset($_SESSION["sukses_hapus_kegiatan"]); ?>
+				<?php endif; ?>
+
 				<form id="formKegiatan" action="index.php#rencana-kegiatan" method="post">
 					<input type="hidden" name="action" value="submit_rencana">
 
@@ -682,7 +698,14 @@ switch ($programStudi) {
 								<p class="kegiatan-card-eyebrow">Rencana tersimpan</p>
 								<h3>Kegiatan Berhasil Direncanakan!</h3>
 							</div>
-							<span class="kegiatan-status-badge">Terjadwal</span>
+							<div class="kegiatan-card-actions">
+								<span class="kegiatan-status-badge">Terjadwal</span>
+								<form action="index.php" method="post"
+									onsubmit="return confirm('Apakah Anda yakin ingin menghapus rencana kegiatan ini?');">
+									<input type="hidden" name="action" value="hapus_rencana">
+									<button class="kegiatan-delete-button" type="submit">Delete</button>
+								</form>
+							</div>
 						</div>
 						<dl class="kegiatan-data-grid">
 							<div class="kegiatan-data-item">

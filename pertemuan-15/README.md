@@ -48,6 +48,9 @@ sebagai baseline. Database tetap menggunakan `db_pwd_2611500013` dan tabel
   konfirmasi, mengirim aksi `hapus` bersama ID, lalu menjalankan
   `DELETE FROM tbl_kontak_2611500013 WHERE id = ?` dengan prepared statement.
   Penghapusan mengikuti pola POST/Redirect/GET dan mendukung ID 0.
+- Informasi rencana kegiatan juga dapat dihapus dari kartu hasil melalui tombol
+  `Delete`; penghapusan membersihkan data kegiatan dari session dan menampilkan
+  pesan konfirmasi.
 - Kartu hasil Rencana Kegiatan Mahasiswa diletakkan kembali di dalam bagian
   Rencana Kegiatan, bukan di bawah tabel kontak.
 
