@@ -742,19 +742,29 @@ footer p {
 }
 
 /* P15: Aksi Edit dan Delete pada tabel kontak. */
-.aksi-data {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: nowrap;
-  gap: 10px;
-  margin: 0;
-  min-width: 154px;
+#contact .submission-table th:last-child,
+#contact .submission-table td:last-child {
+  width: 164px;
+  text-align: center;
+  vertical-align: middle;
 }
 
-.aksi-data form {
+#contact .aksi-data {
+  display: grid;
+  grid-template-columns: 72px 72px;
+  justify-content: center;
+  align-items: center;
+  column-gap: 8px;
+  width: 152px;
+  margin: 0;
+}
+
+#contact .aksi-data form {
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 36px;
   margin: 0;
 }
 
@@ -764,9 +774,11 @@ footer p {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  width: 72px;
   min-width: 72px;
+  max-width: 72px;
   height: 36px;
-  padding: 0 12px;
+  padding: 0;
   margin: 0;
   border: none;
   border-radius: 6px;
